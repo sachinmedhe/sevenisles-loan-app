@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video KYC – SevenIsles Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#f9fafb; }
+    .btn-p { background:#1e3a8a;color:white;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s; }
+    .btn-p:hover { background:#172554; }
+    .info-item { display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:#f8faff;border:1px solid #e0e7ff;border-radius:10px; }
+
+    /* Video call */
+    #videoCallUI { display:none;position:fixed;inset:0;background:#111827;z-index:200;flex-direction:column; }
+    #videoCallUI.active { display:flex; }
+    .video-panel { position:relative;border-radius:12px;overflow:hidden;background:#1f2937;display:flex;align-items:center;justify-content:center; }
+    #chatArea { display:flex;flex-direction:column;gap:8px;padding:10px 14px;overflow-y:auto;max-height:150px; }
+    .chat-bubble {
+      background:rgba(255,255,255,0.12);color:white;padding:8px 14px;
+      border-radius:12px 12px 12px 4px;font-size:0.82rem;max-width:80%;
+      animation:fadeUp 0.4s ease-out;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes blink { 50%{opacity:0;} }
+    .live-dot { width:8px;height:8px;background:#ef4444;border-radius:50%;animation:blink 1s step-end infinite;display:inline-block; }
+
+    /* Disbursement */
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    .slide-up { animation:slideUp 0.5s ease-out; }
+    @keyframes checkPop { 0%{transform:scale(0)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+    .check-anim { animation:checkPop 0.6s ease-out 0.2s both; }
+  </style>
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+
+  <!-- HEADER -->
+  <header style="background:#1e3a8a;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1e3a8a;font-size:20px;font-weight:900;font-family:Georgia,serif;">7</div>
+      <div>
+        <div style="font-weight:700;font-size:1rem;">SevenIsles Bank</div>
+        <div style="color:#93c5fd;font-size:0.72rem;">Personal Loan Application</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="color:#93c5fd;font-size:0.7rem;">Need help?</div>
+      <div style="font-size:0.8rem;font-weight:500;">1800-209-7777</div>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div style="background:white;border-bottom:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+    <div style="max-width:600px;margin:0 auto;" id="progress-steps"></div>
+  </div>
+  <div style="background:#eff6ff;border-bottom:1px solid #dbeafe;padding:10px 20px;text-align:center;">
+    <span style="font-size:0.8rem;color:#1e40af;font-weight:600;">Step 5 of 5 &nbsp;·&nbsp; Video KYC & Disbursal</span>
+  </div>
+
+  <!-- ══ PRE-CALL INFORMATION SCREEN ══ -->
+  <main id="preCallArea" style="flex:1;max-width:600px;width:100%;margin:0 auto;padding:20px 16px;">
+    <div style="background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:24px;">
+
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:2.5rem;margin-bottom:8px;">&#127909;</div>
+        <h2 style="font-size:1.2rem;font-weight:700;color:#111827;margin:0 0 4px;">Video KYC – Almost There!</h2>
+        <p style="font-size:0.82rem;color:#6b7280;margin:0;">You are one step away from getting your loan disbursed. Please read the information below before starting your Video KYC session.</p>
+      </div>
+
+      <!-- Informational items (no checkboxes — purely for reading) -->
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;">
+        <div class="info-item">
+          <span style="font-size:1.3rem;flex-shrink:0;">&#128161;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Ensure Good Lighting</div>
+            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5;">Your face must be clearly visible throughout the call. Sit facing a light source and avoid backlighting. Do not wear sunglasses or face coverings.</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <span style="font-size:1.3rem;flex-shrink:0;">&#128196;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Keep Your PAN Card Ready</div>
+            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5;">Our agent will ask you to hold your original PAN card to the camera. Please keep it within reach before starting the call.</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <span style="font-size:1.3rem;flex-shrink:0;">&#128263;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Choose a Quiet Environment</div>
+            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5;">The call is recorded for compliance. Please minimise background noise. Public places or vehicles are not permitted.</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <span style="font-size:1.3rem;flex-shrink:0;">&#128247;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Camera & Microphone Required</div>
+            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5;">This device must have a working front-facing camera and microphone. When prompted, click "Allow" to grant camera and microphone access.</div>
+          </div>
+        </div>
+        <div class="info-item">
+          <span style="font-size:1.3rem;flex-shrink:0;">&#127760;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#1e3a8a;margin-bottom:2px;">Stable Internet Connection</div>
+            <div style="font-size:0.78rem;color:#6b7280;line-height:1.5;">Use a stable Wi-Fi or 4G/5G connection. A poor connection may drop the call, requiring you to restart the Video KYC process.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:20px;font-size:0.75rem;color:#1e40af;line-height:1.5;">
+        &#128275; Your video session is end-to-end encrypted. The recording is stored securely as required by the Reserve Bank of India's KYC guidelines.
+      </div>
+
+      <button class="btn-p" style="width:100%;padding:14px;font-size:1rem;" onclick="startVideoCall()">
+        &#9654; &nbsp;Start Video KYC Now
+      </button>
+      <p style="text-align:center;font-size:0.72rem;color:#9ca3af;margin-top:8px;">This session typically takes 2–3 minutes.</p>
+    </div>
+  </main>
+
+  <!-- ══ VIDEO CALL UI ══ -->
+  <div id="videoCallUI">
+    <!-- Top bar -->
+    <div style="background:#1f2937;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="live-dot"></span>
+        <span style="color:white;font-size:0.8rem;font-weight:600;">LIVE</span>
+        <span style="color:#9ca3af;font-size:0.8rem;" id="callTimer">00:00</span>
+      </div>
+      <div style="color:white;font-size:0.85rem;font-weight:600;">SevenIsles Bank · Video KYC</div>
+      <div style="color:#9ca3af;font-size:0.72rem;">Encrypted &#128274;</div>
+    </div>
+
+    <!-- Video panels -->
+    <div style="flex:1;display:flex;flex-direction:column;padding:10px;gap:8px;min-height:0;">
+      <div style="flex:1;display:grid;grid-template-columns:2fr 1fr;gap:10px;min-height:0;">
+        <!-- Agent panel -->
+        <div class="video-panel" style="min-height:180px;">
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div id="agentAvatar" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1e3a8a);display:flex;align-items:center;justify-content:center;font-size:2rem;color:white;font-weight:900;box-shadow:0 0 0 4px rgba(37,99,235,0.3);margin-bottom:10px;position:relative;">
+              PS
+              <span id="speakingDot" style="position:absolute;bottom:4px;right:4px;width:14px;height:14px;background:#22c55e;border-radius:50%;border:2px solid #1f2937;display:none;"></span>
+            </div>
+            <div style="color:white;font-size:0.85rem;font-weight:600;">Priya Sharma</div>
+            <div style="color:#9ca3af;font-size:0.72rem;margin-top:2px;">KYC Verification Agent</div>
+          </div>
+          <div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.6);color:white;font-size:0.7rem;padding:3px 8px;border-radius:4px;">Agent · SevenIsles Bank</div>
+        </div>
+
+        <!-- User video -->
+        <div class="video-panel" style="min-height:100px;flex-direction:column;">
+          <video id="userVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;border-radius:12px;display:none;"></video>
+          <div id="userVideoPlaceholder" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <svg style="width:32px;height:32px;color:#4b5563;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.277A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+            </svg>
+            <span style="color:#6b7280;font-size:0.7rem;text-align:center;">Starting camera...</span>
+          </div>
+          <div style="position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,0.6);color:white;font-size:0.7rem;padding:2px 7px;border-radius:4px;">You</div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div style="background:rgba(0,0,0,0.4);border-radius:12px;min-height:90px;" id="chatArea"></div>
+
+      <!-- Controls -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
+        <div style="display:flex;gap:10px;">
+          <button style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.1rem;cursor:pointer;" title="Mic">&#127908;</button>
+          <button style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:white;font-size:1.1rem;cursor:pointer;" title="Camera">&#128247;</button>
+        </div>
+        <button id="completeVerifBtn" onclick="completeVerification()" style="display:none;background:#16a34a;color:white;border:none;border-radius:10px;padding:12px 24px;font-weight:700;font-size:0.9rem;cursor:pointer;animation:fadeUp 0.4s ease-out;">
+          &#10003; &nbsp;Complete Verification
+        </button>
+        <div style="color:#6b7280;font-size:0.72rem;text-align:right;">Video KYC<br>in progress</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DISBURSEMENT SUCCESS ══ -->
+  <div id="disbursalArea" style="display:none;flex:1;max-width:600px;width:100%;margin:0 auto;padding:20px 16px;">
+    <div class="slide-up" style="background:white;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.1);padding:32px 24px;text-align:center;">
+      <div class="check-anim" style="width:80px;height:80px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:2.5rem;">&#10004;</div>
+      <h2 style="font-size:1.4rem;font-weight:800;color:#15803d;margin:0 0 4px;">Loan Approved!</h2>
+      <p style="font-size:0.85rem;color:#6b7280;margin:0 0 24px;">Video KYC complete. Disbursal has been initiated to your account.</p>
+
+      <div style="background:#f9fafb;border-radius:12px;padding:20px;text-align:left;margin-bottom:20px;">
+        <div style="font-size:0.7rem;font-weight:700;color:#1e3a8a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Loan Details</div>
+        <div style="display:grid;gap:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;border-bottom:1px solid #f3f4f6;padding-bottom:8px;">
+            <span style="color:#6b7280;">Loan Account Number</span>
+            <span style="font-weight:700;color:#111827;font-family:monospace;" id="d-loanNo"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;border-bottom:1px solid #f3f4f6;padding-bottom:8px;">
+            <span style="color:#6b7280;">Sanctioned Amount</span>
+            <span style="font-weight:700;color:#111827;" id="d-amount"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;border-bottom:1px solid #f3f4f6;padding-bottom:8px;">
+            <span style="color:#6b7280;">Amount Disbursed</span>
+            <span style="font-weight:700;color:#15803d;" id="d-disbursal"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;border-bottom:1px solid #f3f4f6;padding-bottom:8px;">
+            <span style="color:#6b7280;">Credited To</span>
+            <span style="font-weight:700;color:#111827;" id="d-acc"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;border-bottom:1px solid #f3f4f6;padding-bottom:8px;">
+            <span style="color:#6b7280;">Expected Credit</span>
+            <span style="font-weight:700;color:#15803d;">Within 4 working hours</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;border-bottom:1px solid #f3f4f6;padding-bottom:8px;">
+            <span style="color:#6b7280;">Monthly EMI</span>
+            <span style="font-weight:700;color:#111827;" id="d-emi"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;border-bottom:1px solid #f3f4f6;padding-bottom:8px;">
+            <span style="color:#6b7280;">Tenure</span>
+            <span style="font-weight:700;color:#111827;" id="d-tenure"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+            <span style="color:#6b7280;">First EMI Date</span>
+            <span style="font-weight:700;color:#111827;" id="d-firstemi"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#eff6ff;border-radius:8px;padding:10px;margin-bottom:20px;font-size:0.78rem;color:#1e40af;">
+        Reference No: <strong id="d-ref"></strong> &nbsp;·&nbsp; Save this for your records.
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn-p" style="width:100%;padding:13px;font-size:0.95rem;" onclick="mockDownload()">
+          &#128229; Download Sanction Letter
+        </button>
+        <button onclick="window.location.href='index.html'" style="width:100%;padding:13px;background:white;border:1.5px solid #1e3a8a;color:#1e3a8a;font-weight:600;border-radius:8px;cursor:pointer;font-size:0.9rem;">
+          &#127968; Back to Home
+        </button>
+      </div>
+
+      <p style="font-size:0.72rem;color:#9ca3af;margin-top:16px;">
+        Queries: <strong>1800-209-7777</strong> &nbsp;|&nbsp; <strong>loans@sevenislesbank.in</strong>
+      </p>
+    </div>
+  </div>
+
+  <footer id="footerEl" style="text-align:center;font-size:0.7rem;color:#9ca3af;padding:14px 16px;">
+    © 2024 SevenIsles Bank Ltd. &nbsp;|&nbsp; RBI Regulated &nbsp;|&nbsp; DICGC Insured
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const s1 = SIB.load('stage1');
+    const s2 = SIB.load('stage2');
+    const s3 = SIB.load('stage3');
+    const s4 = SIB.load('stage4');
+    if (!s1 || !s2 || !s3 || !s4) { window.location.href = 'stage1.html'; }
+
+    document.getElementById('progress-steps').innerHTML = buildProgress(5);
+
+    // ── Start video call ──
+    let timerInterval, callSeconds = 0;
+
+    function startVideoCall() {
+      document.getElementById('preCallArea').style.display = 'none';
+      document.getElementById('footerEl').style.display    = 'none';
+      document.getElementById('videoCallUI').classList.add('active');
+
+      // Timer
+      timerInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = m + ':' + s;
+      }, 1000);
+
+      // Camera
+      navigator.mediaDevices?.getUserMedia({ video: true, audio: false })
+        .then(stream => {
+          const vid = document.getElementById('userVideo');
+          vid.srcObject = stream;
+          vid.style.display = 'block';
+          document.getElementById('userVideoPlaceholder').style.display = 'none';
+        })
+        .catch(() => {
+          document.getElementById('userVideoPlaceholder').innerHTML =
+            '<span style="color:#9ca3af;font-size:0.7rem;text-align:center;padding:8px;">Camera access denied.<br>Proceeding without video.</span>';
+        });
+
+      // Agent script
+      const script = [
+        { t: 1200,  msg: "Hello! I'm Priya from SevenIsles Bank. I'll be verifying your identity today. Thank you for choosing us! &#128522;" },
+        { t: 5000,  msg: "Could you please hold your original PAN card up to the camera so I can verify it?" },
+        { t: 10500, msg: "Thank you. Now please look directly at the camera for a live photograph. Please stay still for a moment." },
+        { t: 16000, msg: "Could you please verbally confirm your date of birth and your current city of residence?" },
+        { t: 22000, msg: "All details verified! Your Aadhaar, PAN, and live photo have been matched successfully. &#127881;" },
+        { t: 27000, msg: "Your Video KYC is now complete. The loan amount will be credited to your registered account shortly. Congratulations! &#127882;" },
+      ];
+
+      script.forEach(({ t, msg }) => {
+        setTimeout(() => {
+          addBubble(msg);
+          const dot = document.getElementById('speakingDot');
+          dot.style.display = 'block';
+          setTimeout(() => { dot.style.display = 'none'; }, 2800);
+        }, t);
+      });
+
+      setTimeout(() => {
+        document.getElementById('completeVerifBtn').style.display = 'block';
+      }, 30000);
+    }
+
+    function addBubble(msg) {
+      const area = document.getElementById('chatArea');
+      const div  = document.createElement('div');
+      div.className = 'chat-bubble';
+      div.innerHTML  = '<strong style="font-size:0.7rem;opacity:0.7;">Priya (Agent)</strong><br>' + msg;
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    // ── Complete verification ──
+    function completeVerification() {
+      clearInterval(timerInterval);
+      const vid = document.getElementById('userVideo');
+      if (vid.srcObject) { vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; }
+      document.getElementById('videoCallUI').classList.remove('active');
+
+      // Populate disbursal screen
+      const loanNo = SIB.genLoanNo();
+      const next5  = new Date(); next5.setDate(5); next5.setMonth(next5.getMonth() + 1);
+
+      document.getElementById('d-loanNo').textContent    = loanNo;
+      document.getElementById('d-amount').textContent    = s2 ? SIB.formatINR(s2.loanAmt)  : '—';
+      document.getElementById('d-disbursal').textContent = s2 ? SIB.formatINR(s2.disbursal) : '—';
+      document.getElementById('d-acc').textContent       = s3 ? `${s3.bankName} ···· ${s3.accLast4}` : '—';
+      document.getElementById('d-emi').textContent       = s2 ? SIB.formatINR(s2.emi) + '/month' : '—';
+      document.getElementById('d-tenure').textContent    = s2 ? s2.tenure + ' months' : '—';
+      document.getElementById('d-firstemi').textContent  = next5.toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+      document.getElementById('d-ref').textContent       = 'SIB-REF-' + Date.now().toString().slice(-8);
+
+      SIB.save('stage5', { completed: true, loanNo, ts: Date.now() });
+
+      document.getElementById('disbursalArea').style.display = 'flex';
+      document.getElementById('disbursalArea').style.flexDirection = 'column';
+      document.getElementById('footerEl').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function mockDownload() {
+      const t = document.createElement('div');
+      t.textContent = '📥 Sanction letter download started. Check your downloads folder.';
+      Object.assign(t.style, {
+        position:'fixed', bottom:'24px', left:'50%', transform:'translateX(-50%)',
+        background:'#1e3a8a', color:'white', padding:'12px 20px', borderRadius:'10px',
+        fontWeight:'600', fontSize:'0.85rem', zIndex:'999',
+        boxShadow:'0 4px 16px rgba(0,0,0,0.3)', whiteSpace:'nowrap',
+      });
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+  </script>
+</body>
+</html>

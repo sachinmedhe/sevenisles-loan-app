@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYC & Employment – SevenIsles Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .inp {
+      display:block;width:100%;border:1.5px solid #d1d5db;border-radius:8px;
+      padding:10px 14px;font-size:0.875rem;color:#111827;background:white;
+      transition:border-color 0.15s,box-shadow 0.15s;box-sizing:border-box;
+    }
+    .inp:focus { outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.18); }
+    .inp.invalid { border-color:#ef4444; }
+    .inp[readonly] { background:#f9fafb;color:#374151;cursor:default; }
+    select.inp { cursor:pointer; }
+    .err  { color:#ef4444;font-size:0.72rem;margin-top:3px;min-height:14px;display:block; }
+    .hint { color:#6b7280;font-size:0.72rem;margin-top:3px;display:block; }
+    .btn-p { background:#1e3a8a;color:white;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s; }
+    .btn-p:hover:not(:disabled) { background:#172554; }
+    .btn-p:disabled { background:#93c5fd;cursor:not-allowed; }
+    label.fld-label { display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:5px; }
+    .req { color:#ef4444; }
+    .fld { margin-bottom:16px; }
+    .sec-h { font-size:0.7rem;font-weight:700;color:#1e3a8a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1.5px solid #e5e7eb; }
+    .card { background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:22px;margin-bottom:16px; }
+    .verified-badge { display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;margin-bottom:16px; }
+    @keyframes spin { to{transform:rotate(360deg);} }
+    .spinner { width:18px;height:18px;border:2.5px solid #dbeafe;border-top-color:#1e3a8a;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px; }
+  </style>
+</head>
+<body style="background:#f9fafb;min-height:100vh;display:flex;flex-direction:column;">
+
+  <!-- HEADER -->
+  <header style="background:#1e3a8a;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1e3a8a;font-size:20px;font-weight:900;font-family:Georgia,serif;">7</div>
+      <div>
+        <div style="font-weight:700;font-size:1rem;">SevenIsles Bank</div>
+        <div style="color:#93c5fd;font-size:0.72rem;">Personal Loan Application</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="color:#93c5fd;font-size:0.7rem;">Need help?</div>
+      <div style="font-size:0.8rem;font-weight:500;">1800-209-7777</div>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div style="background:white;border-bottom:1px solid #e5e7eb;">
+    <div style="max-width:700px;margin:0 auto;" id="progress-steps"></div>
+  </div>
+  <div style="background:#eff6ff;border-bottom:1px solid #dbeafe;padding:10px 20px;text-align:center;">
+    <span style="font-size:0.8rem;color:#1e40af;font-weight:600;">Step 3 of 5 &nbsp;·&nbsp; KYC & Employment Details</span>
+  </div>
+
+  <!-- Loan bar -->
+  <div style="background:#1e3a8a;color:white;padding:8px 20px;display:flex;justify-content:center;gap:20px;font-size:0.78rem;flex-wrap:wrap;">
+    <span>Loan: <strong id="bar-amt">—</strong></span>
+    <span>Tenure: <strong id="bar-tenure">—</strong></span>
+    <span>EMI: <strong id="bar-emi">—</strong>/mo</span>
+    <span>Rate: <strong>12.5% p.a.</strong></span>
+  </div>
+
+  <main style="flex:1;max-width:700px;width:100%;margin:0 auto;padding:20px 16px;">
+    <form id="form3" novalidate>
+
+      <!-- ══ eKYC AADHAAR CONSENT ══ -->
+      <div class="card">
+        <div class="verified-badge" style="margin-bottom:12px;">
+          <span style="font-size:1.1rem;color:#16a34a;">&#10004;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#15803d;">Aadhaar Identity Verified</div>
+            <div style="font-size:0.72rem;color:#16a34a;">Authenticated via UIDAI OTP in Step 1 &nbsp;·&nbsp; Aadhaar: <span id="aadhaarMasked"></span></div>
+          </div>
+        </div>
+
+        <div class="sec-h">eKYC Consent – Formal Re-verification (RBI Requirement)</div>
+        <p style="font-size:0.8rem;color:#6b7280;margin:0 0 14px;line-height:1.5;">As per RBI KYC guidelines, a second Aadhaar OTP is required to provide formal eKYC consent for processing your loan application.</p>
+
+        <div id="ekycSection">
+          <div style="display:flex;gap:8px;">
+            <input type="text" class="inp" value="" id="ekycAadhaarDisplay" readonly style="flex:1;" />
+            <button type="button" class="btn-p" id="ekycOtpBtn" onclick="sendEkycOtp()" style="white-space:nowrap;padding:10px 16px;">Send OTP</button>
+          </div>
+        </div>
+        <div id="ekycOtpSection" style="display:none;margin-top:12px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;">
+          <label class="fld-label">Enter eKYC OTP <span class="req">*</span></label>
+          <div style="display:flex;gap:8px;">
+            <input type="tel" id="ekycOtp" class="inp" placeholder="6-digit OTP" maxlength="6" style="flex:1;letter-spacing:0.2em;font-weight:600;" />
+            <button type="button" class="btn-p" onclick="verifyEkycOtp()">Verify</button>
+          </div>
+          <p style="font-size:0.75rem;color:#15803d;margin-top:6px;">OTP sent to Aadhaar-registered mobile. &nbsp;<strong>Use 123456 for demo.</strong></p>
+          <span class="err" id="err-ekycOtp"></span>
+        </div>
+        <div id="ekycVerifiedBadge" style="display:none;margin-top:10px;" class="verified-badge">
+          <span>&#10004;</span>
+          <span style="font-size:0.82rem;font-weight:700;color:#15803d;">eKYC Consent Recorded Successfully</span>
+        </div>
+      </div>
+
+      <!-- ══ ADDITIONAL PERSONAL INFORMATION ══ -->
+      <div class="card">
+        <div class="sec-h">Additional Personal Information</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="fld">
+            <label class="fld-label">Personal Email Address <span class="req">*</span></label>
+            <input type="email" id="email" class="inp" placeholder="yourname@email.com" oninput="alphaEmailCheck(this,'email')" />
+            <span class="err" id="err-email"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Official / Work Email <span class="req">*</span></label>
+            <input type="email" id="officialEmail" class="inp" placeholder="name@company.com" oninput="alphaEmailCheck(this,'officialEmail')" />
+            <span class="err" id="err-officialEmail"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Marital Status <span class="req">*</span></label>
+            <select id="maritalStatus" class="inp">
+              <option value="">Select</option>
+              <option>Single</option><option>Married</option>
+              <option>Divorced</option><option>Widowed</option><option>Separated</option>
+            </select>
+            <span class="err" id="err-maritalStatus"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Religion <span class="req">*</span></label>
+            <select id="religion" class="inp">
+              <option value="">Select</option>
+              <option>Hindu</option><option>Muslim</option><option>Christian</option>
+              <option>Sikh</option><option>Buddhist</option><option>Jain</option>
+              <option>Parsi</option><option>Other</option>
+            </select>
+            <span class="err" id="err-religion"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Caste Category <span class="req">*</span></label>
+            <select id="casteCategory" class="inp">
+              <option value="">Select</option>
+              <option>General / Unreserved</option><option>OBC</option>
+              <option>Scheduled Caste (SC)</option><option>Scheduled Tribe (ST)</option>
+            </select>
+            <span class="err" id="err-casteCategory"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Disability Status <span class="req">*</span></label>
+            <select id="disability" class="inp" onchange="toggleDisabilityType(this)">
+              <option value="">Select</option>
+              <option value="No">No Disability</option>
+              <option value="Yes">Yes – I have a disability</option>
+            </select>
+            <span class="err" id="err-disability"></span>
+          </div>
+        </div>
+
+        <div id="disabilityTypeField" style="display:none;" class="fld">
+          <label class="fld-label">Type of Disability</label>
+          <select id="disabilityType" class="inp">
+            <option value="">Select type</option>
+            <option>Locomotor / Orthopaedic</option><option>Visual Impairment</option>
+            <option>Hearing Impairment</option><option>Speech Impairment</option>
+            <option>Intellectual / Mental</option><option>Multiple Disabilities</option><option>Other</option>
+          </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="fld">
+            <label class="fld-label">Father's Full Name <span class="req">*</span></label>
+            <input type="text" id="fatherName" class="inp" placeholder="Father's name" oninput="alphaOnlyInput(this,'fatherName')" />
+            <span class="hint">Alphabets and spaces only. No special characters.</span>
+            <span class="err" id="err-fatherName"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Mother's Full Name <span class="req">*</span></label>
+            <input type="text" id="motherName" class="inp" placeholder="Mother's name" oninput="alphaOnlyInput(this,'motherName')" />
+            <span class="hint">Alphabets and spaces only. No special characters.</span>
+            <span class="err" id="err-motherName"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ OFFICE ADDRESS ══ -->
+      <div class="card">
+        <div class="sec-h">Office / Workplace Address</div>
+        <div class="fld">
+          <label class="fld-label">Address Line 1 <span class="req">*</span></label>
+          <input type="text" id="officeAddr1" class="inp" placeholder="Building name, street" oninput="noSpecialChars(this,'officeAddr1')" />
+          <span class="err" id="err-officeAddr1"></span>
+        </div>
+        <div class="fld">
+          <label class="fld-label">Address Line 2</label>
+          <input type="text" id="officeAddr2" class="inp" placeholder="Locality, landmark (optional)" oninput="noSpecialChars(this,'officeAddr2')" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+          <div class="fld">
+            <label class="fld-label">Office PIN Code <span class="req">*</span></label>
+            <input type="tel" id="officePincode" class="inp" placeholder="6-digit PIN" maxlength="6" oninput="this.value=this.value.replace(/\D/g,'');officePincodeInput(this)" />
+            <span class="err" id="err-officePincode"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Office City <span class="req">*</span></label>
+            <input type="text" id="officeCity" class="inp" placeholder="City" oninput="alphaOnlyInput(this,'officeCity')" />
+            <span class="err" id="err-officeCity"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Office State <span class="req">*</span></label>
+            <select id="officeState" class="inp">
+              <option value="">State</option>
+              <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+              <option>Bihar</option><option>Chandigarh</option><option>Chhattisgarh</option>
+              <option>Delhi</option><option>Goa</option><option>Gujarat</option>
+              <option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option>
+              <option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option>
+              <option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option>
+              <option>Mizoram</option><option>Nagaland</option><option>Odisha</option>
+              <option>Punjab</option><option>Rajasthan</option><option>Sikkim</option>
+              <option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option>
+              <option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option>
+            </select>
+            <span class="err" id="err-officeState"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EMPLOYMENT DETAILS ══ -->
+      <div class="card">
+        <div class="sec-h">Employment Details</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="fld">
+            <label class="fld-label">Employer / Company Name <span class="req">*</span></label>
+            <div style="position:relative;">
+              <input type="text" id="employerName" class="inp" placeholder="e.g. Tata Consultancy Services" oninput="noSpecialChars(this,'employerName')" onblur="verifyEmployment()" />
+            </div>
+            <div id="empVerifyStatus" style="display:none;margin-top:5px;font-size:0.75rem;"></div>
+            <span class="err" id="err-employerName"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Company Type <span class="req">*</span></label>
+            <select id="companyType" class="inp">
+              <option value="">Select type</option>
+              <option>Listed Company (NSE / BSE)</option>
+              <option>Unlisted Private Limited</option>
+              <option>Government Department</option>
+              <option>Public Sector Undertaking (PSU)</option>
+              <option>MNC</option>
+              <option>Proprietorship / Partnership</option>
+            </select>
+            <span class="err" id="err-companyType"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Monthly Gross Salary (₹) <span class="req">*</span></label>
+            <input type="tel" id="grossSalary" class="inp" placeholder="e.g. 80000" oninput="this.value=this.value.replace(/\D/g,'')" />
+            <span class="hint">Digits only. No commas or special characters.</span>
+            <span class="err" id="err-grossSalary"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Net Monthly Salary / In-hand (₹) <span class="req">*</span></label>
+            <input type="tel" id="netSalary" class="inp" placeholder="e.g. 60000" oninput="this.value=this.value.replace(/\D/g,'')" />
+            <span class="hint">Digits only. No commas or special characters.</span>
+            <span class="err" id="err-netSalary"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Work Experience <span class="req">*</span></label>
+            <select id="workExp" class="inp">
+              <option value="">Select</option>
+              <option value="0-1">Less than 1 year</option>
+              <option value="1-2">1–2 years</option>
+              <option value="2-5">2–5 years</option>
+              <option value="5-10">5–10 years</option>
+              <option value="10+">10+ years</option>
+            </select>
+            <span class="err" id="err-workExp"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Current Employer Since (years) <span class="req">*</span></label>
+            <select id="empSince" class="inp">
+              <option value="">Select</option>
+              <option value="0-1">Less than 1 year</option>
+              <option value="1-2">1–2 years</option>
+              <option value="2-5">2–5 years</option>
+              <option value="5+">5+ years</option>
+            </select>
+            <span class="err" id="err-empSince"></span>
+          </div>
+        </div>
+
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 12px;font-size:0.75rem;color:#92400e;margin-top:4px;">
+          &#9432; Employment details will be verified via government employment databases. No salary slip upload required.
+        </div>
+      </div>
+
+      <!-- ══ BANK ACCOUNT DETAILS ══ -->
+      <div class="card">
+        <div class="sec-h">Disbursement Bank Account</div>
+        <p style="font-size:0.78rem;color:#6b7280;margin:0 0 16px;">The approved loan will be credited to this account. Ensure it is active and in your name.</p>
+
+        <!-- Account number with masking -->
+        <div class="fld">
+          <label class="fld-label">Account Number <span class="req">*</span></label>
+          <div style="position:relative;" id="accNoWrapper">
+            <input type="tel" id="accNo" class="inp" placeholder="Enter account number (digits only)" maxlength="18"
+              oninput="this.value=this.value.replace(/\D/g,'')"
+              onblur="maskAccountInput()" />
+            <button type="button" id="accEditBtn" onclick="unmaskAccount()" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#2563eb;font-size:0.75rem;font-weight:600;cursor:pointer;">Edit</button>
+          </div>
+          <span class="hint">Account number should contain digits only.</span>
+          <span class="err" id="err-accNo"></span>
+        </div>
+
+        <div class="fld">
+          <label class="fld-label">Confirm Account Number <span class="req">*</span></label>
+          <input type="tel" id="accNoConfirm" class="inp" placeholder="Re-enter account number" maxlength="18"
+            oninput="this.value=this.value.replace(/\D/g,'')" />
+          <span class="err" id="err-accNoConfirm"></span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="fld">
+            <label class="fld-label">IFSC Code <span class="req">*</span></label>
+            <input type="text" id="ifsc" class="inp" placeholder="e.g. HDFC0001234" maxlength="11" style="text-transform:uppercase;"
+              oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');ifscLookup(this)" />
+            <div id="ifscResult" style="display:none;margin-top:5px;padding:6px 10px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;font-size:0.75rem;color:#15803d;"></div>
+            <span class="err" id="err-ifsc"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Account Type <span class="req">*</span></label>
+            <select id="accType" class="inp">
+              <option value="">Select</option>
+              <option value="Savings">Savings Account</option>
+              <option value="Current">Current Account</option>
+            </select>
+            <span class="err" id="err-accType"></span>
+          </div>
+        </div>
+
+        <!-- Penny Drop -->
+        <div style="background:#f8faff;border:1.5px dashed #93c5fd;border-radius:10px;padding:14px;margin-top:4px;">
+          <div style="font-size:0.8rem;font-weight:600;color:#1e40af;margin-bottom:6px;">&#128176; Bank Account Validation (Penny Drop)</div>
+          <p style="font-size:0.75rem;color:#6b7280;margin:0 0 12px;">We will send a ₹1 credit to confirm your account is active and belongs to you.</p>
+          <button type="button" class="btn-p" id="pennyDropBtn" onclick="runPennyDrop()" style="padding:10px 20px;font-size:0.85rem;" disabled>
+            Validate Account
+          </button>
+          <div id="pennyDropStatus" style="display:none;margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-p" id="submitBtn3" style="width:100%;padding:14px;font-size:1rem;">
+        Save Details & Continue &rarr;
+      </button>
+    </form>
+  </main>
+
+  <footer style="text-align:center;font-size:0.7rem;color:#9ca3af;padding:14px 16px;">
+    © 2024 SevenIsles Bank Ltd. &nbsp;|&nbsp; RBI Regulated &nbsp;|&nbsp; DICGC Insured
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const s1 = SIB.load('stage1');
+    const s2 = SIB.load('stage2');
+    if (!s1 || !s2) { window.location.href = 'stage1.html'; }
+
+    document.getElementById('progress-steps').innerHTML = buildProgress(3);
+
+    // Loan bar
+    if (s2) {
+      document.getElementById('bar-amt').textContent    = SIB.formatINR(s2.loanAmt);
+      document.getElementById('bar-tenure').textContent = s2.tenure + ' months';
+      document.getElementById('bar-emi').textContent    = SIB.formatINR(s2.emi);
+    }
+    if (s1) {
+      const raw = s1.aadhaarNo || '000000000000';
+      document.getElementById('aadhaarMasked').textContent = 'XXXX-XXXX-' + raw.slice(-4);
+      document.getElementById('ekycAadhaarDisplay').value  = 'XXXX XXXX ' + raw.slice(-4);
+    }
+
+    let ekycVerified   = false;
+    let pennyDropDone  = false;
+    let accountMasked  = false;
+    let realAccNo      = '';
+
+    // ── eKYC OTP ──
+    function sendEkycOtp() {
+      document.getElementById('ekycOtpSection').style.display = 'block';
+      const btn = document.getElementById('ekycOtpBtn');
+      btn.textContent = 'Resend OTP';
+      btn.disabled = true;
+      setTimeout(() => { btn.disabled = false; }, 30000);
+    }
+    function verifyEkycOtp() {
+      const otp = document.getElementById('ekycOtp').value.trim();
+      if (otp !== '123456') {
+        document.getElementById('err-ekycOtp').textContent = 'Incorrect OTP. Use 123456 for demo.';
+        return;
+      }
+      ekycVerified = true;
+      document.getElementById('ekycOtpSection').style.display = 'none';
+      document.getElementById('ekycOtpBtn').style.display     = 'none';
+      document.getElementById('ekycVerifiedBadge').style.display = 'flex';
+    }
+
+    // ── Input validators ──
+    function alphaOnlyInput(el, errId) {
+      const val = el.value;
+      const cleaned = val.replace(/[^A-Za-z\s]/g, '');
+      if (val !== cleaned) {
+        el.value = cleaned;
+        if (errId) document.getElementById('err-' + errId).textContent = 'Only alphabets and spaces are allowed.';
+      } else {
+        if (errId) document.getElementById('err-' + errId).textContent = '';
+      }
+    }
+    function alphaEmailCheck(el, errId) {
+      if (el.value && !SIB.validateEmail(el.value)) {
+        document.getElementById('err-' + errId).textContent = 'Enter a valid email address.';
+      } else {
+        document.getElementById('err-' + errId).textContent = '';
+      }
+    }
+    function noSpecialChars(el, errId) {
+      const val = el.value;
+      const cleaned = val.replace(/[^A-Za-z0-9\s.,-]/g, '');
+      if (val !== cleaned) {
+        el.value = cleaned;
+        document.getElementById('err-' + errId).textContent = 'Special characters are not allowed.';
+      } else {
+        document.getElementById('err-' + errId).textContent = '';
+      }
+    }
+    function toggleDisabilityType(sel) {
+      document.getElementById('disabilityTypeField').style.display = sel.value === 'Yes' ? 'block' : 'none';
+    }
+
+    // ── Office pincode ──
+    function officePincodeInput(el) {
+      if (el.value.length === 6) {
+        const data = SIB.lookupPincode(el.value);
+        if (data) {
+          document.getElementById('officeCity').value = data.city;
+          const sel = document.getElementById('officeState');
+          for (let opt of sel.options) {
+            if (opt.value === data.state || opt.text === data.state) { sel.value = opt.value; break; }
+          }
+        }
+      }
+    }
+
+    // ── Employment mock verify ──
+    function verifyEmployment() {
+      const name = document.getElementById('employerName').value.trim();
+      if (!name) return;
+      const status = document.getElementById('empVerifyStatus');
+      status.style.display = 'block';
+      status.innerHTML = '<span class="spinner"></span><span style="color:#374151;">Verifying employer...</span>';
+      setTimeout(() => {
+        status.innerHTML = `<span style="color:#16a34a;font-weight:600;">&#10004; Employment Verified</span> <span style="color:#6b7280;">&ndash; ${name} (Active)</span>`;
+      }, 2000);
+    }
+
+    // ── Account number masking ──
+    function maskAccountInput() {
+      const el = document.getElementById('accNo');
+      const val = el.value.replace(/\D/g, '');
+      if (val.length >= 4) {
+        realAccNo = val;
+        el.value = SIB.maskAccountNo(val);
+        el.readOnly = true;
+        accountMasked = true;
+        document.getElementById('accEditBtn').style.display = 'block';
+        checkPennyDropReady();
+      }
+    }
+    function unmaskAccount() {
+      const el = document.getElementById('accNo');
+      el.value = realAccNo;
+      el.readOnly = false;
+      accountMasked = false;
+      document.getElementById('accEditBtn').style.display = 'none';
+      document.getElementById('pennyDropBtn').disabled = true;
+      pennyDropDone = false;
+      document.getElementById('pennyDropStatus').style.display = 'none';
+    }
+
+    // ── IFSC lookup ──
+    function ifscLookup(el) {
+      const res = document.getElementById('ifscResult');
+      if (el.value.length === 11) {
+        const bank = SIB.lookupIFSC(el.value);
+        if (bank) {
+          res.textContent = '✓ ' + bank;
+          res.style.display = 'block';
+        } else {
+          res.style.display = 'none';
+        }
+        checkPennyDropReady();
+      } else {
+        res.style.display = 'none';
+      }
+    }
+
+    function checkPennyDropReady() {
+      const acc  = realAccNo || document.getElementById('accNo').value.replace(/\D/g, '');
+      const ifsc = document.getElementById('ifsc').value.trim();
+      document.getElementById('pennyDropBtn').disabled = !(acc.length >= 9 && SIB.validateIFSC(ifsc) && accountMasked);
+    }
+
+    // ── Penny drop simulation ──
+    function runPennyDrop() {
+      const btn = document.getElementById('pennyDropBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;margin-right:6px;"></span>Validating...';
+      const statusDiv = document.getElementById('pennyDropStatus');
+      statusDiv.style.display = 'block';
+      statusDiv.innerHTML = '<span style="font-size:0.8rem;color:#6b7280;">Initiating penny drop via NPCI... Please wait.</span>';
+
+      setTimeout(() => {
+        pennyDropDone = true;
+        btn.innerHTML = '✓ Validated';
+        btn.style.background = '#16a34a';
+        const holderName = s1?.fullName?.toUpperCase() || 'ARJUN MAHESH PILLAI';
+        statusDiv.innerHTML = `
+          <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:12px;">
+            <div style="font-size:0.82rem;font-weight:700;color:#15803d;margin-bottom:4px;">&#10004; Account Validated Successfully</div>
+            <div style="font-size:0.78rem;color:#374151;">Account Holder: <strong>${holderName}</strong></div>
+            <div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">₹1 credited & reversed · Account is active and linked to your PAN</div>
+          </div>`;
+      }, 3000);
+    }
+
+    // ── Validation helper ──
+    function setErr(id, msg) {
+      const el = document.getElementById('err-' + id);
+      if (el) el.textContent = msg;
+      const inp = document.getElementById(id);
+      if (inp) inp.classList.toggle('invalid', !!msg);
+      return !!msg;
+    }
+
+    // ── Form submit ──
+    document.getElementById('form3').addEventListener('submit', function (e) {
+      e.preventDefault();
+      let errors = 0;
+      function ve(id, msg) { if (setErr(id, msg)) errors++; }
+
+      if (!ekycVerified)           { alert('Please complete Aadhaar eKYC OTP verification before proceeding.'); return; }
+
+      // Personal info
+      const email         = document.getElementById('email').value.trim();
+      const officialEmail = document.getElementById('officialEmail').value.trim();
+      const marital       = document.getElementById('maritalStatus').value;
+      const religion      = document.getElementById('religion').value;
+      const caste         = document.getElementById('casteCategory').value;
+      const disability    = document.getElementById('disability').value;
+      const fatherName    = document.getElementById('fatherName').value.trim();
+      const motherName    = document.getElementById('motherName').value.trim();
+
+      if (!SIB.validateEmail(email))         ve('email',          'Enter a valid email address.');
+      else                                   ve('email',          '');
+      if (!SIB.validateEmail(officialEmail)) ve('officialEmail',  'Enter a valid official email address.');
+      else                                   ve('officialEmail',  '');
+      ve('maritalStatus', !marital   ? 'Please select marital status.' : '');
+      ve('religion',      !religion  ? 'Please select religion.' : '');
+      ve('casteCategory', !caste     ? 'Please select caste category.' : '');
+      ve('disability',    !disability ? 'Please select disability status.' : '');
+      if (!fatherName || !SIB.validateAlpha(fatherName)) ve('fatherName', 'Father\'s name must contain only alphabets and spaces.');
+      else ve('fatherName', '');
+      if (!motherName || !SIB.validateAlpha(motherName)) ve('motherName', 'Mother\'s name must contain only alphabets and spaces.');
+      else ve('motherName', '');
+
+      // Office address
+      const officeAddr1  = document.getElementById('officeAddr1').value.trim();
+      const officePincode = document.getElementById('officePincode').value.trim();
+      const officeCity   = document.getElementById('officeCity').value.trim();
+      const officeState  = document.getElementById('officeState').value;
+      ve('officeAddr1',   !officeAddr1   ? 'Office address is required.' : '');
+      ve('officePincode', officePincode.length !== 6 ? 'Enter valid 6-digit PIN.' : '');
+      ve('officeCity',    !officeCity    ? 'Office city is required.' : '');
+      ve('officeState',   !officeState   ? 'Please select office state.' : '');
+
+      // Employment
+      const employerName = document.getElementById('employerName').value.trim();
+      const companyType  = document.getElementById('companyType').value;
+      const grossSalary  = document.getElementById('grossSalary').value;
+      const netSalary    = document.getElementById('netSalary').value;
+      const workExp      = document.getElementById('workExp').value;
+      const empSince     = document.getElementById('empSince').value;
+      ve('employerName', !employerName ? 'Employer name is required.' : '');
+      ve('companyType',  !companyType  ? 'Please select company type.' : '');
+      if (!grossSalary || parseInt(grossSalary) < 15000) ve('grossSalary', 'Minimum gross salary is ₹15,000.');
+      else ve('grossSalary', '');
+      ve('netSalary', !netSalary ? 'Net salary is required.' : '');
+      ve('workExp',   !workExp   ? 'Please select work experience.' : '');
+      ve('empSince',  !empSince  ? 'Please select tenure at current employer.' : '');
+
+      // Bank account
+      const accNo        = realAccNo || document.getElementById('accNo').value.replace(/\D/g, '');
+      const accNoConfirm = document.getElementById('accNoConfirm').value.replace(/\D/g, '');
+      const ifsc         = document.getElementById('ifsc').value.trim();
+      const accType      = document.getElementById('accType').value;
+      ve('accNo',        accNo.length < 9  ? 'Enter a valid account number (min 9 digits).' : '');
+      ve('accNoConfirm', accNoConfirm !== accNo ? 'Account numbers do not match.' : '');
+      ve('ifsc',         !SIB.validateIFSC(ifsc) ? 'Enter a valid IFSC code (e.g. HDFC0001234).' : '');
+      ve('accType',      !accType ? 'Please select account type.' : '');
+
+      if (!pennyDropDone) { alert('Please validate your bank account using the Penny Drop button before proceeding.'); return; }
+      if (errors) { document.querySelector('.invalid')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+
+      SIB.save('stage3', {
+        email, officialEmail, marital, religion, caste, disability,
+        fatherName, motherName,
+        officeAddr1, officeAddr2: document.getElementById('officeAddr2').value,
+        officePincode, officeCity, officeState,
+        employerName, companyType, grossSalary, netSalary, workExp, empSince,
+        accNo, ifsc, accType, accLast4: accNo.slice(-4),
+        bankName: SIB.lookupIFSC(ifsc) || 'Your Bank',
+      });
+      window.location.href = 'stage4.html';
+    });
+  </script>
+</body>
+</html>

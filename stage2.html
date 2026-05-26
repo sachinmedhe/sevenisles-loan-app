@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Offer – SevenIsles Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .inp { display:block;width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:10px 14px;font-size:0.875rem;color:#111827;background:white;transition:border-color 0.15s;box-sizing:border-box; }
+    .inp:focus { outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.18); }
+    .btn-p { background:#1e3a8a;color:white;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s; }
+    .btn-p:hover { background:#172554; }
+    .btn-aa { background:#7c3aed;color:white;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s; }
+    .btn-aa:hover { background:#6d28d9; }
+    .card { background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:24px;margin-bottom:16px; }
+
+    /* Offer combination cards */
+    .offer-card {
+      border:2px solid #e5e7eb;border-radius:14px;padding:16px;cursor:pointer;
+      transition:all 0.2s;background:white;position:relative;
+    }
+    .offer-card:hover { border-color:#93c5fd;box-shadow:0 4px 12px rgba(37,99,235,0.12); }
+    .offer-card.selected { border-color:#1e3a8a;background:#eff6ff; }
+    .offer-card .badge {
+      position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+      background:#1e3a8a;color:white;font-size:0.65rem;font-weight:700;
+      padding:3px 10px;border-radius:20px;white-space:nowrap;letter-spacing:0.04em;
+    }
+
+    /* Slider */
+    input[type=range] {
+      -webkit-appearance:none;width:100%;height:6px;background:#dbeafe;border-radius:3px;outline:none;cursor:pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#1e3a8a;cursor:pointer;box-shadow:0 2px 6px rgba(30,58,138,0.4);
+    }
+    input[type=range]::-moz-range-thumb {
+      width:22px;height:22px;border-radius:50%;background:#1e3a8a;cursor:pointer;border:none;
+    }
+
+    /* Breakdown row */
+    .breakdown-row { display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f3f4f6;font-size:0.875rem; }
+    .breakdown-row:last-child { border-bottom:none; }
+
+    /* AA banner */
+    @keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body style="background:#f9fafb;min-height:100vh;display:flex;flex-direction:column;">
+
+  <!-- HEADER -->
+  <header style="background:#1e3a8a;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1e3a8a;font-size:20px;font-weight:900;font-family:Georgia,serif;">7</div>
+      <div>
+        <div style="font-weight:700;font-size:1rem;">SevenIsles Bank</div>
+        <div style="color:#93c5fd;font-size:0.72rem;">Personal Loan Application</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="color:#93c5fd;font-size:0.7rem;">Need help?</div>
+      <div style="font-size:0.8rem;font-weight:500;">1800-209-7777</div>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div style="background:white;border-bottom:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+    <div style="max-width:660px;margin:0 auto;" id="progress-steps"></div>
+  </div>
+  <div style="background:#eff6ff;border-bottom:1px solid #dbeafe;padding:10px 20px;text-align:center;">
+    <span style="font-size:0.8rem;color:#1e40af;font-weight:600;">Step 2 of 5 &nbsp;·&nbsp; Your Loan Offer</span>
+  </div>
+
+  <!-- AA revised offer banner (shown if returning from AA) -->
+  <div id="aaBanner" style="display:none;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:white;padding:14px 20px;text-align:center;animation:slideDown 0.4s ease-out;">
+    <div style="font-size:0.75rem;opacity:0.85;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Account Aggregator Analysis Complete &#127881;</div>
+    <div style="font-size:1rem;font-weight:700;">Your loan eligibility has been enhanced to <span id="aaBannerAmt">₹10,00,000</span></div>
+  </div>
+
+  <!-- PRE-APPROVED BANNER -->
+  <div style="background:linear-gradient(135deg,#16a34a,#15803d);color:white;text-align:center;padding:16px 20px;">
+    <div style="font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;margin-bottom:4px;">&#127881; Congratulations</div>
+    <div style="font-size:1.1rem;font-weight:700;"><span id="applicantName">You are</span> Pre-Approved!</div>
+    <div style="font-size:0.8rem;opacity:0.9;margin-top:3px;">Maximum eligible amount: <strong id="maxAmtLabel">₹5,00,000</strong></div>
+  </div>
+
+  <main style="flex:1;max-width:660px;width:100%;margin:0 auto;padding:20px 16px;">
+
+    <!-- ══ STEP 1: CHOOSE A PLAN ══ -->
+    <div class="card">
+      <h3 style="font-size:1rem;font-weight:700;color:#111827;margin:0 0 4px;">Choose a Loan Plan</h3>
+      <p style="font-size:0.78rem;color:#6b7280;margin:0 0 16px;">Select one of our pre-configured plans or customise below.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px;" id="offerCards">
+        <!-- Cards rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ══ STEP 2: CUSTOMISE (optional) ══ -->
+    <div class="card">
+      <h3 style="font-size:0.95rem;font-weight:700;color:#111827;margin:0 0 16px;">Customise Your Loan</h3>
+
+      <!-- Amount Slider -->
+      <div style="margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+          <label style="font-size:0.8rem;font-weight:600;color:#374151;">Loan Amount</label>
+          <span id="amtDisplay" style="font-size:1.4rem;font-weight:800;color:#1e3a8a;"></span>
+        </div>
+        <input type="range" id="loanSlider" min="50000" max="500000" step="10000" value="300000" />
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#9ca3af;margin-top:4px;">
+          <span>₹50,000</span><span id="sliderMax">₹5,00,000</span>
+        </div>
+      </div>
+
+      <!-- Tenure buttons -->
+      <div>
+        <label style="font-size:0.8rem;font-weight:600;color:#374151;display:block;margin-bottom:10px;">Repayment Tenure</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tenureGroup">
+          <button type="button" class="tenure-btn" data-months="12">12 mo.</button>
+          <button type="button" class="tenure-btn" data-months="24">24 mo.</button>
+          <button type="button" class="tenure-btn active" data-months="36">36 mo.</button>
+          <button type="button" class="tenure-btn" data-months="48">48 mo.</button>
+          <button type="button" class="tenure-btn" data-months="60">60 mo.</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ EMI BREAKDOWN ══ -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <h3 style="font-size:1rem;font-weight:700;color:#111827;margin:0;">EMI Breakdown</h3>
+        <span style="font-size:0.72rem;color:#6b7280;">Rate: <strong>12.5% p.a.</strong></span>
+      </div>
+
+      <div style="text-align:center;background:#eff6ff;border-radius:12px;padding:16px;margin:14px 0;">
+        <div style="font-size:0.72rem;color:#3b82f6;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Monthly EMI</div>
+        <div id="emiDisplay" style="font-size:2.2rem;font-weight:900;color:#1e3a8a;"></div>
+        <div style="font-size:0.75rem;color:#6b7280;margin-top:2px;">for <span id="tenureLabel">36</span> months</div>
+      </div>
+
+      <div>
+        <div class="breakdown-row"><span style="color:#6b7280;">Loan Principal</span><span style="font-weight:600;" id="br-principal"></span></div>
+        <div class="breakdown-row"><span style="color:#6b7280;">Total Interest</span><span style="font-weight:600;color:#f59e0b;" id="br-interest"></span></div>
+        <div class="breakdown-row"><span style="color:#6b7280;">Processing Fee (2% + 18% GST)</span><span style="font-weight:600;color:#f59e0b;" id="br-fee"></span></div>
+        <div class="breakdown-row" style="font-size:0.95rem;"><span style="font-weight:700;color:#111827;">Total Payable</span><span style="font-weight:800;color:#1e3a8a;" id="br-total"></span></div>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px;margin-top:12px;font-size:0.75rem;color:#15803d;">
+        &#9432;&nbsp; Disbursal amount: <strong id="disbursalAmt"></strong> (processing fee deducted upfront)
+      </div>
+    </div>
+
+    <!-- ══ ACTIONS ══ -->
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+      <button class="btn-p" id="acceptBtn" style="width:100%;padding:14px;font-size:1rem;">
+        &#10003; &nbsp;Accept Offer & Continue
+      </button>
+
+      <button class="btn-aa" id="higherLoanBtn" style="width:100%;padding:13px;font-size:0.9rem;">
+        &#128200; &nbsp;I Need a Higher Loan Amount
+      </button>
+
+      <!-- AA explanation panel (hidden) -->
+      <div id="aaExplainPanel" style="display:none;border:2px solid #a78bfa;border-radius:12px;padding:16px;background:#faf5ff;animation:slideDown 0.3s ease-out;">
+        <h4 style="font-size:0.9rem;font-weight:700;color:#5b21b6;margin:0 0 8px;">&#127960; Account Aggregator Journey</h4>
+        <p style="font-size:0.8rem;color:#4c1d95;margin:0 0 12px;line-height:1.6;">
+          Our current offer is based on your stated income. To unlock a higher loan amount, we can securely analyse
+          your bank statements via the <strong>RBI-regulated Account Aggregator (AA) framework</strong> — this takes under 2 minutes
+          and enhances your eligibility based on actual cash flows.
+        </p>
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+          <span style="background:#ede9fe;color:#5b21b6;font-size:0.72rem;font-weight:600;padding:4px 10px;border-radius:20px;">&#128275; End-to-end encrypted</span>
+          <span style="background:#ede9fe;color:#5b21b6;font-size:0.72rem;font-weight:600;padding:4px 10px;border-radius:20px;">&#9989; RBI Approved</span>
+          <span style="background:#ede9fe;color:#5b21b6;font-size:0.72rem;font-weight:600;padding:4px 10px;border-radius:20px;">&#8987; ~2 minutes</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="window.location.href='aa.html'" class="btn-aa" style="flex:1;padding:10px;font-size:0.85rem;">Proceed to AA Journey &rarr;</button>
+          <button onclick="document.getElementById('aaExplainPanel').style.display='none'" style="padding:10px 16px;border:1.5px solid #a78bfa;color:#7c3aed;background:transparent;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:600;">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer style="text-align:center;font-size:0.7rem;color:#9ca3af;padding:14px 16px;">
+    © 2024 SevenIsles Bank Ltd. &nbsp;|&nbsp; RBI Regulated &nbsp;|&nbsp; DICGC Insured
+  </footer>
+
+  <style>
+    .tenure-btn { padding:8px 14px;border-radius:8px;font-size:0.8rem;font-weight:600;border:1.5px solid #d1d5db;background:white;color:#6b7280;cursor:pointer;transition:all 0.15s; }
+    .tenure-btn.active { background:#1e3a8a;color:white;border-color:#1e3a8a; }
+    .tenure-btn:hover:not(.active) { border-color:#1e3a8a;color:#1e3a8a;background:#eff6ff; }
+  </style>
+
+  <script src="app.js"></script>
+  <script>
+    const s1 = SIB.load('stage1');
+    if (!s1) { window.location.href = 'stage1.html'; }
+
+    document.getElementById('progress-steps').innerHTML = buildProgress(2);
+
+    if (s1?.fullName) {
+      document.getElementById('applicantName').textContent = s1.fullName.split(' ')[0] + ', you are';
+    }
+
+    // Check if returning from AA journey
+    const fromAA = sessionStorage.getItem('sib_fromAA');
+    let MAX_LOAN = 500000;
+    if (fromAA === 'true') {
+      MAX_LOAN = 1000000;
+      document.getElementById('aaBanner').style.display = 'block';
+      document.getElementById('aaBannerAmt').textContent = SIB.formatINR(MAX_LOAN);
+      document.getElementById('loanSlider').max = MAX_LOAN;
+      document.getElementById('loanSlider').value = Math.min(parseInt(document.getElementById('loanSlider').value), MAX_LOAN);
+      document.getElementById('sliderMax').textContent = SIB.formatINR(MAX_LOAN);
+      sessionStorage.removeItem('sib_fromAA');
+    }
+    document.getElementById('maxAmtLabel').textContent = SIB.formatINR(MAX_LOAN);
+
+    const RATE = 12.5;
+    let loanAmt = 300000;
+    let tenure  = 36;
+
+    // ── Offer combination cards ──
+    const combos = [
+      { label: '&#9889; Short Term',   desc: 'Quick Close',     months: 12, badge: null },
+      { label: '&#11088; Recommended', desc: 'Balanced EMI',    months: 36, badge: 'BEST VALUE' },
+      { label: '&#128176; Easy EMI',   desc: 'Low Monthly EMI', months: 60, badge: null },
+    ];
+
+    function buildOfferCards() {
+      const container = document.getElementById('offerCards');
+      container.innerHTML = combos.map((c, i) => {
+        const emi   = SIB.calcEMI(loanAmt, RATE, c.months);
+        const total = emi * c.months;
+        const interest = total - loanAmt;
+        const sel   = tenure === c.months;
+        return `
+        <div class="offer-card${sel?' selected':''}" onclick="selectCombo(${c.months})" data-months="${c.months}">
+          ${c.badge ? `<div class="badge">${c.badge}</div>` : ''}
+          <div style="text-align:center;">
+            <div style="font-size:1rem;margin-bottom:2px;">${c.label}</div>
+            <div style="font-size:0.7rem;color:#6b7280;margin-bottom:10px;">${c.desc}</div>
+            <div style="font-size:0.7rem;color:#6b7280;">Tenure</div>
+            <div style="font-size:1rem;font-weight:700;color:#1e3a8a;">${c.months} months</div>
+            <div style="font-size:0.7rem;color:#6b7280;margin-top:8px;">EMI</div>
+            <div style="font-size:1rem;font-weight:800;color:#1e3a8a;">${SIB.formatINR(emi)}</div>
+            <div style="font-size:0.7rem;color:#6b7280;margin-top:6px;">Interest</div>
+            <div style="font-size:0.78rem;font-weight:600;color:#f59e0b;">${SIB.formatINR(interest)}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function selectCombo(months) {
+      tenure = months;
+      document.querySelector(`.tenure-btn[data-months="${months}"]`)?.click();
+      buildOfferCards();
+    }
+
+    // ── Slider ──
+    document.getElementById('loanSlider').addEventListener('input', function () {
+      loanAmt = parseInt(this.value);
+      recalc();
+    });
+
+    // ── Tenure buttons ──
+    document.querySelectorAll('.tenure-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.tenure-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        tenure = parseInt(this.dataset.months);
+        recalc();
+      });
+    });
+
+    function recalc() {
+      const emi        = SIB.calcEMI(loanAmt, RATE, tenure);
+      const total      = emi * tenure;
+      const interest   = total - loanAmt;
+      const feePre     = Math.round(loanAmt * 2 / 100);
+      const fee        = Math.round(feePre * 1.18);
+      const disbursal  = loanAmt - fee;
+      const grandTotal = total + fee;
+
+      document.getElementById('amtDisplay').textContent   = SIB.formatINR(loanAmt);
+      document.getElementById('emiDisplay').textContent   = SIB.formatINR(emi);
+      document.getElementById('tenureLabel').textContent  = tenure;
+      document.getElementById('br-principal').textContent = SIB.formatINR(loanAmt);
+      document.getElementById('br-interest').textContent  = SIB.formatINR(interest);
+      document.getElementById('br-fee').textContent       = SIB.formatINR(fee);
+      document.getElementById('br-total').textContent     = SIB.formatINR(grandTotal);
+      document.getElementById('disbursalAmt').textContent = SIB.formatINR(disbursal);
+
+      buildOfferCards();
+      window._offerData = { loanAmt, tenure, emi, interestRate: RATE, total, interest, fee, disbursal };
+    }
+
+    recalc();
+
+    // ── Accept ──
+    document.getElementById('acceptBtn').addEventListener('click', () => {
+      SIB.save('stage2', { ..._offerData, offerAccepted: true });
+      window.location.href = 'stage3.html';
+    });
+
+    // ── Higher loan ──
+    document.getElementById('higherLoanBtn').addEventListener('click', () => {
+      const panel = document.getElementById('aaExplainPanel');
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    });
+  </script>
+</body>
+</html>

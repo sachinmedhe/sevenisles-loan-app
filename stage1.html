@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Information – SevenIsles Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .inp {
+      display:block;width:100%;border:1.5px solid #d1d5db;border-radius:8px;
+      padding:10px 14px;font-size:0.875rem;color:#111827;background:white;
+      transition:border-color 0.15s,box-shadow 0.15s;box-sizing:border-box;
+    }
+    .inp:focus { outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.18); }
+    .inp.invalid { border-color:#ef4444; }
+    .inp[readonly] { background:#f9fafb;color:#374151;cursor:default; }
+    select.inp { cursor:pointer; }
+    .err  { color:#ef4444;font-size:0.72rem;margin-top:3px;min-height:14px;display:block; }
+    .hint { color:#6b7280;font-size:0.72rem;margin-top:3px;display:block; }
+    .btn-p { background:#1e3a8a;color:white;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s;padding:10px 18px;font-size:0.875rem; }
+    .btn-p:hover:not(:disabled) { background:#172554; }
+    .btn-p:disabled { background:#93c5fd;cursor:not-allowed; }
+    .btn-s { border:1.5px solid #1e3a8a;color:#1e3a8a;background:transparent;font-weight:600;border-radius:8px;cursor:pointer;transition:background 0.15s;padding:10px 18px;font-size:0.875rem; }
+    .btn-s:hover:not(:disabled) { background:#eff6ff; }
+    .btn-s:disabled { border-color:#93c5fd;color:#93c5fd;cursor:not-allowed; }
+    label.fld-label { display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:5px; }
+    .req { color:#ef4444; }
+    .fld { margin-bottom:16px; }
+    .sec-h { font-size:0.7rem;font-weight:700;color:#1e3a8a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1.5px solid #e5e7eb;margin-top:4px; }
+    .card { background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:24px;margin-bottom:16px; }
+    .verified-badge { display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;margin-bottom:16px; }
+
+    /* Employment type toggle */
+    .emp-radio-lbl {
+      flex:1;padding:12px;border:2px solid #e5e7eb;border-radius:10px;
+      cursor:pointer;transition:all 0.15s;text-align:center;
+    }
+    .emp-radio-lbl:has(input:checked) { border-color:#1e3a8a;background:#eff6ff; }
+    .emp-radio-lbl input[type=radio] { display:none; }
+
+    /* Sorry card */
+    @keyframes slideDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+    .sorry-card { animation:slideDown 0.3s ease-out; }
+  </style>
+</head>
+<body style="background:#f9fafb;min-height:100vh;display:flex;flex-direction:column;">
+
+  <!-- HEADER -->
+  <header style="background:#1e3a8a;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+    <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;">
+      <div style="width:38px;height:38px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1e3a8a;font-size:20px;font-weight:900;font-family:Georgia,serif;">7</div>
+      <div>
+        <div style="font-weight:700;font-size:1rem;">SevenIsles Bank</div>
+        <div style="color:#93c5fd;font-size:0.72rem;">Personal Loan Application</div>
+      </div>
+    </a>
+    <div style="text-align:right;">
+      <div style="color:#93c5fd;font-size:0.7rem;">Need help?</div>
+      <div style="font-size:0.8rem;font-weight:500;">1800-209-7777</div>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div style="background:white;border-bottom:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+    <div style="max-width:640px;margin:0 auto;" id="progress-steps"></div>
+  </div>
+  <div style="background:#eff6ff;border-bottom:1px solid #dbeafe;padding:10px 20px;text-align:center;">
+    <span style="font-size:0.8rem;color:#1e40af;font-weight:600;">Step 1 of 5 &nbsp;·&nbsp; Personal Information</span>
+  </div>
+
+  <!-- BACK NAV -->
+  <div style="max-width:640px;margin:10px auto 0;padding:0 16px;">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;color:#6b7280;text-decoration:none;font-size:0.85rem;font-weight:500;padding:8px 14px;border:1.5px solid #e5e7eb;border-radius:8px;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.06);">&#8592; Back to Home</a>
+  </div>
+
+  <main style="flex:1;max-width:640px;width:100%;margin:0 auto;padding:12px 16px 20px;">
+    <form id="form1" novalidate>
+
+      <!-- ══ SECTION 1: AADHAAR AUTHENTICATION ══ -->
+      <div class="card" id="sec-aadhaar">
+        <div class="sec-h">Aadhaar Authentication (UIDAI)</div>
+        <p style="font-size:0.8rem;color:#6b7280;margin:0 0 16px;">We'll send a one-time password to your Aadhaar-registered mobile number to verify your identity.</p>
+
+        <div class="fld">
+          <label class="fld-label">Aadhaar Number <span class="req">*</span></label>
+          <div style="display:flex;gap:8px;">
+            <input type="tel" id="aadhaarNo" class="inp" placeholder="XXXX XXXX XXXX" maxlength="14" style="flex:1;" />
+            <button type="button" id="aadhaarOtpBtn" class="btn-s" onclick="sendAadhaarOtp()" style="white-space:nowrap;">Generate OTP</button>
+          </div>
+          <span class="hint">Enter 12-digit Aadhaar number linked to your mobile.</span>
+          <span class="err" id="err-aadhaarNo"></span>
+        </div>
+
+        <!-- Aadhaar OTP section (hidden initially) -->
+        <div id="aadhaarOtpSection" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;">
+          <label class="fld-label">Enter OTP <span class="req">*</span></label>
+          <div style="display:flex;gap:8px;">
+            <input type="tel" id="aadhaarOtp" class="inp" placeholder="6-digit OTP" maxlength="6" style="flex:1;letter-spacing:0.2em;font-size:1rem;font-weight:600;" />
+            <button type="button" class="btn-p" onclick="verifyAadhaarOtp()">Verify</button>
+          </div>
+          <p style="font-size:0.75rem;color:#15803d;margin-top:6px;">OTP sent to Aadhaar-registered mobile. &nbsp;<strong>Use 123456 for this demo.</strong></p>
+          <span class="err" id="err-aadhaarOtp"></span>
+        </div>
+      </div>
+
+      <!-- ══ SECTION 2: AADHAAR DATA (unlocked after auth) ══ -->
+      <div class="card" id="sec-aadhaar-data" style="display:none;">
+        <div class="verified-badge">
+          <span style="font-size:1.2rem;">&#10004;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#15803d;">Aadhaar Authenticated</div>
+            <div style="font-size:0.72rem;color:#16a34a;">Identity verified via UIDAI &nbsp;·&nbsp; Aadhaar: <span id="aadhaarMasked"></span></div>
+          </div>
+        </div>
+        <div class="sec-h">Your Details (from Aadhaar)</div>
+        <p style="font-size:0.75rem;color:#6b7280;margin:0 0 14px;">The following information has been fetched from UIDAI. These fields are read-only.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="fld">
+            <label class="fld-label">Full Name</label>
+            <input type="text" id="fullName" class="inp" readonly />
+          </div>
+          <div class="fld">
+            <label class="fld-label">Date of Birth</label>
+            <input type="text" id="dobDisplay" class="inp" readonly />
+          </div>
+          <div class="fld">
+            <label class="fld-label">Gender</label>
+            <input type="text" id="genderDisplay" class="inp" readonly />
+          </div>
+        </div>
+
+        <div class="fld">
+          <label class="fld-label">Permanent Address (from Aadhaar)</label>
+          <textarea class="inp" id="permanentAddr" rows="2" readonly style="resize:none;"></textarea>
+        </div>
+      </div>
+
+      <!-- ══ SECTION 3: PAN VERIFICATION (unlocked after Aadhaar auth) ══ -->
+      <div class="card" id="sec-pan" style="display:none;">
+        <div class="sec-h">PAN Card Verification</div>
+
+        <div class="fld">
+          <label class="fld-label">PAN Card Number <span class="req">*</span></label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="panNo" class="inp" placeholder="e.g. ABCDE1234F" maxlength="10" style="flex:1;text-transform:uppercase;letter-spacing:0.08em;" />
+            <button type="button" id="panVerifyBtn" class="btn-s" onclick="verifyPAN()" style="white-space:nowrap;">Verify PAN</button>
+          </div>
+          <span class="hint">Format: ABCDE1234F &nbsp;·&nbsp; Used for credit bureau and tax enquiry.</span>
+          <span class="err" id="err-panNo"></span>
+        </div>
+
+        <!-- PAN match status (hidden initially) -->
+        <div id="panMatchStatus" style="display:none;"></div>
+      </div>
+
+      <!-- ══ SECTION 4: CURRENT ADDRESS (unlocked after PAN) ══ -->
+      <div class="card" id="sec-address" style="display:none;">
+        <div class="sec-h">Current Residential Address</div>
+
+        <div class="fld">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.8rem;font-weight:500;color:#374151;">
+            <input type="checkbox" id="sameAsPermAddr" onchange="toggleSameAddr(this)" style="width:16px;height:16px;accent-color:#1e3a8a;" />
+            Current address is same as Aadhaar permanent address
+          </label>
+        </div>
+
+        <div id="currentAddrFields">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div class="fld">
+              <label class="fld-label">Current PIN Code <span class="req">*</span></label>
+              <input type="tel" id="pincode" class="inp" placeholder="6-digit PIN" maxlength="6" oninput="onPincodeInput(this)" />
+              <span class="err" id="err-pincode"></span>
+            </div>
+            <div class="fld">
+              <label class="fld-label">City <span class="req">*</span></label>
+              <input type="text" id="city" class="inp" placeholder="City" />
+              <span class="err" id="err-city"></span>
+            </div>
+            <div class="fld">
+              <label class="fld-label">State <span class="req">*</span></label>
+              <select id="state" class="inp">
+                <option value="">Select State</option>
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option>
+                <option>Assam</option><option>Bihar</option><option>Chandigarh</option>
+                <option>Chhattisgarh</option><option>Delhi</option><option>Goa</option>
+                <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+                <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+                <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+                <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+                <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+                <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+                <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+                <option>West Bengal</option>
+              </select>
+              <span class="err" id="err-state"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SECTION 5: CONTACT (unlocked after PAN) ══ -->
+      <div class="card" id="sec-contact" style="display:none;">
+        <div class="sec-h">Communication Details</div>
+
+        <div class="fld">
+          <label class="fld-label">Mobile Number for Communication <span class="req">*</span></label>
+          <div style="display:flex;gap:8px;">
+            <div style="border:1.5px solid #d1d5db;border-radius:8px;padding:10px 12px;background:#f9fafb;font-size:0.875rem;color:#374151;white-space:nowrap;">+91</div>
+            <input type="tel" id="mobile" class="inp" placeholder="10-digit mobile number" maxlength="10" oninput="updateSubmit()" style="flex:1;" />
+          </div>
+          <span class="hint">Used for loan communications. May differ from Aadhaar-registered mobile.</span>
+          <span class="err" id="err-mobile"></span>
+        </div>
+      </div>
+
+      <!-- ══ SECTION 6: EMPLOYMENT & INCOME (unlocked after PAN) ══ -->
+      <div class="card" id="sec-employment" style="display:none;">
+        <div class="sec-h">Employment & Income</div>
+
+        <div class="fld">
+          <label class="fld-label">Employment Type <span class="req">*</span></label>
+          <div style="display:flex;gap:10px;">
+            <label class="emp-radio-lbl">
+              <input type="radio" name="empType" value="Salaried" onchange="onEmpTypeChange(this.value)" />
+              <div style="font-size:1.3rem;margin-bottom:4px;">&#128188;</div>
+              <div style="font-size:0.85rem;font-weight:700;color:#374151;">Salaried</div>
+              <div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">Regular monthly salary</div>
+            </label>
+            <label class="emp-radio-lbl">
+              <input type="radio" name="empType" value="Self-Employed" onchange="onEmpTypeChange(this.value)" />
+              <div style="font-size:1.3rem;margin-bottom:4px;">&#127959;</div>
+              <div style="font-size:0.85rem;font-weight:700;color:#374151;">Self-Employed</div>
+              <div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">Business / Professional</div>
+            </label>
+          </div>
+          <span class="err" id="err-empType"></span>
+        </div>
+
+        <!-- Sorry card for self-employed (hidden) -->
+        <div id="selfEmpSorry" class="sorry-card" style="display:none;border:1.5px solid #fca5a5;background:#fef2f2;border-radius:12px;padding:20px;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:8px;">&#128532;</div>
+          <h3 style="font-size:1rem;font-weight:700;color:#dc2626;margin:0 0 8px;">We're Unable to Proceed</h3>
+          <p style="font-size:0.82rem;color:#7f1d1d;margin:0 0 14px;line-height:1.6;">
+            Personal Loans from SevenIsles Bank are currently available <strong>only for salaried individuals</strong>.
+            Self-employed / business customers are not eligible for this product at this time.
+          </p>
+          <p style="font-size:0.8rem;color:#991b1b;margin:0 0 16px;">
+            Our <strong>Business Loan</strong> products are designed for entrepreneurs and professionals.
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="index.html" style="background:#dc2626;color:white;font-weight:600;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:0.85rem;">&#128200; Explore Business Loans</a>
+            <button type="button" onclick="document.querySelector('input[name=empType][value=Salaried]').click()" style="border:1.5px solid #dc2626;color:#dc2626;background:transparent;font-weight:600;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:0.85rem;">&#8592; Go Back</button>
+          </div>
+        </div>
+
+        <!-- Monthly income (visible for salaried) -->
+        <div id="incomeField" style="display:none;">
+          <div class="fld">
+            <label class="fld-label">Net Monthly Income (In-hand) <span class="req">*</span></label>
+            <div style="position:relative;">
+              <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6b7280;font-weight:700;font-size:1rem;">₹</span>
+              <input type="tel" id="monthlyIncome" class="inp" placeholder="e.g. 45000" style="padding-left:28px;" oninput="onIncomeInput(this)" />
+            </div>
+            <span class="err" id="err-income"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSENT -->
+      <div id="consentArea" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:16px;font-size:0.75rem;color:#1e40af;line-height:1.5;">
+        &#128275; By proceeding, you authorise SevenIsles Bank to access your CIBIL/CRIF credit bureau report and contact you regarding this loan application.
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-p" disabled style="width:100%;padding:14px;font-size:1rem;display:none;">
+        Check Eligibility & Proceed &rarr;
+      </button>
+    </form>
+  </main>
+
+  <footer style="text-align:center;font-size:0.7rem;color:#9ca3af;padding:14px 16px;">
+    © 2024 SevenIsles Bank Ltd. &nbsp;|&nbsp; RBI Regulated &nbsp;|&nbsp; DICGC Insured
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('progress-steps').innerHTML = buildProgress(1);
+
+    let aadhaarVerified = false;
+    let panVerified     = false;
+
+    // ── Aadhaar number formatting ──
+    document.getElementById('aadhaarNo').addEventListener('input', function () {
+      let val = this.value.replace(/\D/g, '').slice(0, 12);
+      this.value = val.match(/.{1,4}/g)?.join(' ') || '';
+    });
+
+    // ── Send Aadhaar OTP ──
+    function sendAadhaarOtp() {
+      const raw = document.getElementById('aadhaarNo').value.replace(/\s/g, '');
+      document.getElementById('err-aadhaarNo').textContent = '';
+      if (!SIB.validateAadhaar(raw)) {
+        document.getElementById('err-aadhaarNo').textContent = 'Enter a valid 12-digit Aadhaar number.';
+        return;
+      }
+      document.getElementById('aadhaarOtpSection').style.display = 'block';
+      const btn = document.getElementById('aadhaarOtpBtn');
+      btn.textContent = 'Resend OTP';
+      btn.disabled = true;
+      setTimeout(() => { btn.disabled = false; }, 30000);
+    }
+
+    // ── Verify Aadhaar OTP ──
+    function verifyAadhaarOtp() {
+      const otp = document.getElementById('aadhaarOtp').value.trim();
+      if (otp !== '123456') {
+        document.getElementById('err-aadhaarOtp').textContent = 'Incorrect OTP. Use 123456 for this demo.';
+        return;
+      }
+      aadhaarVerified = true;
+      document.getElementById('err-aadhaarOtp').textContent = '';
+      document.getElementById('aadhaarOtpSection').style.display = 'none';
+
+      // Lock Aadhaar field
+      const aadhaarInput = document.getElementById('aadhaarNo');
+      aadhaarInput.readOnly = true;
+      document.getElementById('aadhaarOtpBtn').style.display = 'none';
+
+      // Show verified badge inside section 1
+      const badge = document.createElement('div');
+      badge.className = 'verified-badge';
+      badge.innerHTML = '<span style="font-size:1.1rem;color:#16a34a;">&#10004;</span><span style="font-size:0.82rem;font-weight:600;color:#15803d;">Aadhaar OTP Verified Successfully</span>';
+      document.getElementById('sec-aadhaar').appendChild(badge);
+
+      // Populate Aadhaar data section
+      const raw = document.getElementById('aadhaarNo').value.replace(/\s/g, '');
+      const d   = SIB.mockUIDAI;
+      document.getElementById('fullName').value     = d.name;
+      document.getElementById('dobDisplay').value   = new Date(d.dob).toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+      document.getElementById('genderDisplay').value = d.gender;
+      document.getElementById('permanentAddr').value = d.address.full;
+      document.getElementById('aadhaarMasked').textContent = 'XXXX-XXXX-' + raw.slice(-4);
+
+      revealSection('sec-aadhaar-data');
+      setTimeout(() => revealSection('sec-pan'), 400);
+    }
+
+    // ── Verify PAN ──
+    document.getElementById('panNo').addEventListener('input', function () {
+      this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    });
+
+    function verifyPAN() {
+      const pan = document.getElementById('panNo').value.trim();
+      document.getElementById('err-panNo').textContent = '';
+      if (!SIB.validatePAN(pan)) {
+        document.getElementById('err-panNo').textContent = 'Enter a valid PAN number (e.g. ABCDE1234F).';
+        return;
+      }
+
+      const btn = document.getElementById('panVerifyBtn');
+      btn.textContent = 'Verifying...';
+      btn.disabled = true;
+      document.getElementById('panNo').readOnly = true;
+
+      // Simulate PAN API call
+      setTimeout(() => {
+        // Show PAN verified
+        const panStatus = document.getElementById('panMatchStatus');
+        panStatus.style.display = 'block';
+        panStatus.innerHTML = `
+          <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px;margin-bottom:12px;">
+            <div style="font-size:0.82rem;font-weight:700;color:#15803d;margin-bottom:4px;">&#10004; PAN Verified – ${SIB.mockPAN.status}</div>
+            <div style="font-size:0.78rem;color:#374151;">Name on PAN: <strong>${SIB.mockPAN.name}</strong></div>
+          </div>`;
+
+        // Simulate Aadhaar-PAN match check
+        setTimeout(() => {
+          panStatus.innerHTML += `
+            <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:12px;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                <span style="font-size:0.85rem;">&#128279;</span>
+                <span style="font-size:0.82rem;font-weight:700;color:#1e40af;">Aadhaar – PAN Link Verified</span>
+              </div>
+              <div style="font-size:0.75rem;color:#374151;">Your Aadhaar and PAN records are linked and match as per NSDL &amp; UIDAI database.</div>
+            </div>`;
+
+          panVerified = true;
+          btn.textContent = 'Verified ✓';
+
+          setTimeout(() => {
+            revealSection('sec-address');
+            setTimeout(() => revealSection('sec-contact'), 200);
+            setTimeout(() => revealSection('sec-employment'), 400);
+            setTimeout(() => { document.getElementById('consentArea').style.display = 'block'; }, 600);
+            setTimeout(() => { document.getElementById('submitBtn').style.display = 'block'; }, 600);
+          }, 600);
+        }, 1200);
+      }, 1800);
+    }
+
+    // ── Same as Aadhaar address toggle ──
+    function toggleSameAddr(cb) {
+      const fields = document.getElementById('currentAddrFields');
+      if (cb.checked) {
+        const d = SIB.mockUIDAI.address;
+        document.getElementById('pincode').value = d.pincode;
+        document.getElementById('city').value    = d.city;
+        setSelectValue('state', d.state);
+        fields.style.opacity   = '0.5';
+        fields.style.pointerEvents = 'none';
+      } else {
+        document.getElementById('pincode').value = '';
+        document.getElementById('city').value    = '';
+        document.getElementById('state').value   = '';
+        fields.style.opacity   = '1';
+        fields.style.pointerEvents = 'auto';
+      }
+      updateSubmit();
+    }
+
+    function setSelectValue(id, val) {
+      const sel = document.getElementById(id);
+      for (let opt of sel.options) {
+        if (opt.value === val || opt.text === val) { sel.value = opt.value; break; }
+      }
+    }
+
+    // ── Pincode auto-fill ──
+    function onPincodeInput(el) {
+      const pin = el.value.trim();
+      if (pin.length === 6) {
+        const data = SIB.lookupPincode(pin);
+        if (data) {
+          document.getElementById('city').value = data.city;
+          setSelectValue('state', data.state);
+        }
+      }
+      updateSubmit();
+    }
+
+    // ── Employment type change ──
+    function onEmpTypeChange(type) {
+      const sorry  = document.getElementById('selfEmpSorry');
+      const income = document.getElementById('incomeField');
+      if (type === 'Self-Employed') {
+        sorry.style.display  = 'block';
+        income.style.display = 'none';
+      } else {
+        sorry.style.display  = 'none';
+        income.style.display = 'block';
+      }
+      updateSubmit();
+    }
+
+    // ── Income real-time validation ──
+    function onIncomeInput(el) {
+      // Only allow digits
+      el.value = el.value.replace(/\D/g, '');
+      const val = parseInt(el.value || '0');
+      const err = document.getElementById('err-income');
+      if (el.value && val < 25000) {
+        err.textContent = 'Minimum monthly income required is ₹25,000. You are not eligible for a personal loan at this time.';
+        el.classList.add('invalid');
+      } else {
+        err.textContent = '';
+        el.classList.remove('invalid');
+      }
+      updateSubmit();
+    }
+
+    // ── Enable/disable submit ──
+    function updateSubmit() {
+      if (!panVerified) return;
+      const empType = document.querySelector('input[name="empType"]:checked')?.value;
+      const income  = parseInt(document.getElementById('monthlyIncome').value || '0');
+      const mobile  = document.getElementById('mobile').value.trim();
+      const pincode = document.getElementById('pincode').value.trim();
+      const city    = document.getElementById('city').value.trim();
+      const state   = document.getElementById('state').value;
+
+      const ok = aadhaarVerified && panVerified
+        && empType === 'Salaried' && income >= 25000
+        && SIB.validateMobile(mobile)
+        && (document.getElementById('sameAsPermAddr').checked || (pincode.length === 6 && city && state));
+
+      document.getElementById('submitBtn').disabled = !ok;
+    }
+
+    // Add mobile input listener
+    document.getElementById('mobile').addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '');
+      updateSubmit();
+    });
+    document.getElementById('state').addEventListener('change', updateSubmit);
+    document.getElementById('city').addEventListener('input', updateSubmit);
+
+    // ── Form submit ──
+    document.getElementById('form1').addEventListener('submit', function (e) {
+      e.preventDefault();
+      let errors = 0;
+      function setErr(id, msg) {
+        const el = document.getElementById('err-' + id);
+        if (el) el.textContent = msg;
+        if (msg) errors++;
+      }
+
+      const mobile  = document.getElementById('mobile').value.trim();
+      const pincode = document.getElementById('pincode').value.trim();
+      const city    = document.getElementById('city').value.trim();
+      const state   = document.getElementById('state').value;
+
+      if (!SIB.validateMobile(mobile)) { setErr('mobile', 'Enter a valid 10-digit mobile number.'); errors++; }
+      if (!document.getElementById('sameAsPermAddr').checked) {
+        if (pincode.length !== 6 || !SIB.validateDigits(pincode)) { setErr('pincode', 'Enter a valid 6-digit PIN code.'); errors++; }
+        if (!city)  { setErr('city', 'City is required.'); errors++; }
+        if (!state) { setErr('state', 'Please select your state.'); errors++; }
+      }
+      if (errors) return;
+
+      const d = SIB.mockUIDAI;
+      SIB.save('stage1', {
+        fullName: d.name, dob: d.dob, gender: d.gender,
+        permanentAddr: d.address.full,
+        aadhaarNo: document.getElementById('aadhaarNo').value.replace(/\s/g, ''),
+        pan: document.getElementById('panNo').value.trim(),
+        mobile,
+        pincode: document.getElementById('sameAsPermAddr').checked ? d.address.pincode : pincode,
+        city:    document.getElementById('sameAsPermAddr').checked ? d.address.city    : city,
+        state:   document.getElementById('sameAsPermAddr').checked ? d.address.state   : state,
+        empType: 'Salaried',
+        monthlyIncome: parseInt(document.getElementById('monthlyIncome').value),
+      });
+      window.location.href = 'stage2.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NACH Setup – SevenIsles Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .inp { display:block;width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:10px 14px;font-size:0.875rem;color:#111827;background:white;transition:border-color 0.15s;box-sizing:border-box; }
+    .inp:focus { outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.18); }
+    .inp.invalid { border-color:#ef4444; }
+    .inp[readonly] { background:#f9fafb;color:#374151;cursor:default; }
+    select.inp { cursor:pointer; }
+    .err { color:#ef4444;font-size:0.72rem;margin-top:3px;display:block; }
+    .hint { color:#6b7280;font-size:0.72rem;margin-top:3px;display:block; }
+    .btn-p { background:#1e3a8a;color:white;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s; }
+    .btn-p:hover:not(:disabled) { background:#172554; }
+    .btn-p:disabled { background:#93c5fd;cursor:not-allowed; }
+    label.fld-label { display:block;font-size:0.8rem;font-weight:600;color:#374151;margin-bottom:5px; }
+    .req { color:#ef4444; }
+    .fld { margin-bottom:16px; }
+    .card { background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:24px;margin-bottom:16px; }
+    .method-tab { flex:1;padding:14px 10px;border:2px solid #e5e7eb;background:white;border-radius:12px;cursor:pointer;transition:all 0.15s;text-align:center; }
+    .method-tab.active { border-color:#1e3a8a;background:#eff6ff; }
+    .method-tab:hover:not(.active) { border-color:#93c5fd; }
+    @keyframes spin { to{transform:rotate(360deg);} }
+    .spinner { width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1e3a8a;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px; }
+    @keyframes pop { 0%{transform:scale(0.5);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+    .success-pop { animation:pop 0.5s ease-out forwards; }
+
+    /* Prefilled field highlight */
+    .prefilled { background:#f0fdf4;border-color:#86efac; }
+    .prefill-badge { font-size:0.65rem;color:#15803d;background:#dcfce7;padding:2px 6px;border-radius:4px;margin-left:6px;font-weight:600; }
+  </style>
+</head>
+<body style="background:#f9fafb;min-height:100vh;display:flex;flex-direction:column;">
+
+  <!-- HEADER -->
+  <header style="background:#1e3a8a;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1e3a8a;font-size:20px;font-weight:900;font-family:Georgia,serif;">7</div>
+      <div>
+        <div style="font-weight:700;font-size:1rem;">SevenIsles Bank</div>
+        <div style="color:#93c5fd;font-size:0.72rem;">Personal Loan Application</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="color:#93c5fd;font-size:0.7rem;">Need help?</div>
+      <div style="font-size:0.8rem;font-weight:500;">1800-209-7777</div>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div style="background:white;border-bottom:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+    <div style="max-width:600px;margin:0 auto;" id="progress-steps"></div>
+  </div>
+  <div style="background:#eff6ff;border-bottom:1px solid #dbeafe;padding:10px 20px;text-align:center;">
+    <span style="font-size:0.8rem;color:#1e40af;font-weight:600;">Step 4 of 5 &nbsp;·&nbsp; NACH Auto-debit Setup</span>
+  </div>
+
+  <main style="flex:1;max-width:600px;width:100%;margin:0 auto;padding:20px 16px;">
+
+    <!-- NACH Info -->
+    <div style="background:linear-gradient(135deg,#1e3a8a,#1e40af);color:white;border-radius:16px;padding:20px;margin-bottom:16px;">
+      <div style="font-size:0.72rem;opacity:0.8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">NACH Mandate</div>
+      <div style="font-size:0.95rem;font-weight:700;margin-bottom:12px;">EMI auto-debited on the <strong>5th</strong> of every month</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <div style="background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 14px;text-align:center;">
+          <div style="font-size:0.7rem;opacity:0.8;">Monthly EMI</div>
+          <div style="font-size:1.2rem;font-weight:800;" id="nach-emi">—</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 14px;text-align:center;">
+          <div style="font-size:0.7rem;opacity:0.8;">First EMI Date</div>
+          <div style="font-size:0.95rem;font-weight:700;" id="nach-firstemi">—</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 14px;text-align:center;">
+          <div style="font-size:0.7rem;opacity:0.8;">Debit Account</div>
+          <div style="font-size:0.95rem;font-weight:700;" id="nach-acc">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form area -->
+    <div id="nachFormArea">
+
+      <!-- Method selector -->
+      <div class="card" style="padding:16px;">
+        <p style="font-size:0.85rem;font-weight:600;color:#374151;margin:0 0 12px;">Choose how to set up the mandate:</p>
+        <div style="display:flex;gap:10px;">
+          <div class="method-tab active" id="tab-nb" onclick="switchTab('nb')">
+            <div style="font-size:1.3rem;margin-bottom:4px;">&#127968;</div>
+            <div style="font-size:0.85rem;font-weight:700;color:#1e3a8a;">Net Banking</div>
+            <div style="font-size:0.7rem;color:#6b7280;margin-top:2px;">Login & approve via your bank portal</div>
+          </div>
+          <div class="method-tab" id="tab-upi" onclick="switchTab('upi')">
+            <div style="font-size:1.3rem;margin-bottom:4px;">&#128241;</div>
+            <div style="font-size:0.85rem;font-weight:700;color:#374151;">UPI Mandate</div>
+            <div style="font-size:0.7rem;color:#6b7280;margin-top:2px;">Approve directly on your UPI app</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ NET BANKING PANEL ══ -->
+      <div id="panel-nb" class="card">
+        <!-- Prefilled account notice -->
+        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:0.78rem;color:#15803d;display:flex;gap:8px;">
+          <span>&#10004;</span>
+          <span>Account details have been pre-filled from your KYC information in the previous step.</span>
+        </div>
+
+        <div id="nb-step1">
+          <div style="font-size:0.7rem;font-weight:700;color:#1e3a8a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1.5px solid #e5e7eb;">Net Banking Login</div>
+
+          <div class="fld">
+            <label class="fld-label">Your Bank <span class="req">*</span> <span class="prefill-badge">Pre-filled</span></label>
+            <select id="nbBank" class="inp prefilled">
+              <option value="">— Select bank —</option>
+              <option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option>
+              <option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Punjab National Bank</option>
+              <option>Bank of Baroda</option><option>Canara Bank</option><option>IndusInd Bank</option>
+              <option>Union Bank of India</option><option>Yes Bank</option><option>IDFC First Bank</option>
+              <option>Federal Bank</option><option>RBL Bank</option><option>South Indian Bank</option>
+            </select>
+            <span class="err" id="err-nbBank"></span>
+          </div>
+
+          <div class="fld">
+            <label class="fld-label">Linked Account <span class="prefill-badge">Pre-filled</span></label>
+            <input type="text" id="nbAccDisplay" class="inp prefilled" readonly />
+          </div>
+
+          <div class="fld">
+            <label class="fld-label">Net Banking User ID <span class="req">*</span></label>
+            <input type="text" id="nbUserId" class="inp" placeholder="Your net banking username" autocomplete="username" />
+            <span class="err" id="err-nbUserId"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Password <span class="req">*</span></label>
+            <div style="position:relative;">
+              <input type="password" id="nbPassword" class="inp" placeholder="Net banking password" autocomplete="current-password" />
+              <button type="button" onclick="togglePwd('nbPassword',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6b7280;font-size:0.75rem;font-weight:600;">Show</button>
+            </div>
+            <span class="err" id="err-nbPassword"></span>
+          </div>
+          <div class="fld">
+            <label class="fld-label">Captcha <span class="req">*</span></label>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <div id="captchaDisplay" style="background:#f3f4f6;border:1px solid #d1d5db;border-radius:6px;padding:8px 16px;font-family:monospace;font-size:1.1rem;font-weight:700;letter-spacing:0.2em;color:#374151;user-select:none;">KX7M3Q</div>
+              <button type="button" onclick="refreshCaptcha()" style="background:none;border:none;cursor:pointer;color:#6b7280;font-size:0.8rem;padding:4px;">&#8635; Refresh</button>
+            </div>
+            <input type="text" id="captchaInput" class="inp" placeholder="Type the characters above" maxlength="6" />
+            <span class="err" id="err-captcha"></span>
+          </div>
+
+          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 12px;font-size:0.75rem;color:#92400e;margin-bottom:16px;">
+            &#128274; Secured connection. SevenIsles Bank never stores your net banking credentials.
+          </div>
+          <button type="button" class="btn-p" style="width:100%;padding:12px;" onclick="nbLogin()">Login & Register Mandate</button>
+        </div>
+
+        <div id="nb-step2" style="display:none;text-align:center;padding:16px 0;">
+          <span class="spinner"></span><span style="font-size:0.85rem;color:#374151;font-weight:600;" id="nb-statusMsg">Connecting...</span>
+          <p style="font-size:0.75rem;color:#6b7280;margin-top:6px;">Do not close or refresh this page.</p>
+        </div>
+        <div id="nb-step3" style="display:none;">
+          <div style="text-align:center;margin-bottom:14px;">
+            <div style="font-size:0.9rem;font-weight:700;color:#374151;">OTP sent to registered mobile</div>
+            <div style="font-size:0.75rem;color:#6b7280;margin-top:2px;">Use <strong>123456</strong> for demo.</div>
+          </div>
+          <div class="fld">
+            <label class="fld-label">OTP <span class="req">*</span></label>
+            <input type="tel" id="nbOtp" class="inp" placeholder="6-digit OTP" maxlength="6" style="letter-spacing:0.2em;font-size:1rem;text-align:center;" />
+            <span class="err" id="err-nbOtp"></span>
+          </div>
+          <button type="button" class="btn-p" style="width:100%;padding:12px;" onclick="nbVerifyOtp()">Confirm Mandate Registration</button>
+        </div>
+      </div>
+
+      <!-- ══ UPI PANEL ══ -->
+      <div id="panel-upi" class="card" style="display:none;">
+        <!-- Prefilled account notice -->
+        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:0.78rem;color:#15803d;display:flex;gap:8px;">
+          <span>&#10004;</span>
+          <span>Disbursement account from KYC: <strong id="upiAccInfo">—</strong>. Enter the UPI ID linked to this account.</span>
+        </div>
+
+        <div id="upi-step1">
+          <div style="font-size:0.7rem;font-weight:700;color:#1e3a8a;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1.5px solid #e5e7eb;">UPI Mandate Setup</div>
+
+          <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px;margin-bottom:14px;font-size:0.78rem;color:#0369a1;">
+            We'll send a ₹1 (refundable) collect request to your UPI app. Approving it registers the EMI auto-debit mandate.
+          </div>
+
+          <div class="fld">
+            <label class="fld-label">Your UPI ID <span class="req">*</span></label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="upiId" class="inp" placeholder="e.g. yourname@okaxis" style="flex:1;" oninput="onUPIInput(this)" />
+              <button type="button" class="btn-p" id="upiVerifyBtn" onclick="verifyUPI()" style="white-space:nowrap;padding:10px 16px;" disabled>Verify</button>
+            </div>
+            <span class="hint">Format: username@bankhandle &nbsp;(e.g. raj.sharma@oksbi)</span>
+            <div id="upiVerifyResult" style="display:none;margin-top:8px;"></div>
+            <span class="err" id="err-upiId"></span>
+          </div>
+
+          <button type="button" class="btn-p" id="upiSendBtn" style="width:100%;padding:12px;" onclick="upiSendRequest()" disabled>
+            Send Mandate Request to UPI App
+          </button>
+        </div>
+
+        <div id="upi-step2" style="display:none;text-align:center;padding:10px 0;">
+          <span class="spinner"></span><span style="font-size:0.85rem;color:#374151;font-weight:600;">Sending request to your UPI app...</span>
+        </div>
+        <div id="upi-step3" style="display:none;text-align:center;padding:10px 0;">
+          <div style="font-size:2rem;margin-bottom:10px;">&#128241;</div>
+          <p style="font-size:0.9rem;font-weight:700;color:#374151;margin:0 0 6px;">Check your UPI app!</p>
+          <p style="font-size:0.8rem;color:#6b7280;margin:0 0 14px;">A ₹1 mandate collect request was sent to <strong id="upiIdDisplay"></strong>. Please approve it on your UPI app.</p>
+          <div id="upiWaiting" style="display:flex;align-items:center;justify-content:center;gap:8px;color:#d97706;font-size:0.8rem;">
+            <span class="spinner" style="width:16px;height:16px;border-width:2px;border-top-color:#d97706;border-color:#fde68a;"></span>
+            Waiting for approval...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SUCCESS ══ -->
+    <div id="successArea" style="display:none;text-align:center;background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);padding:32px 24px;margin-bottom:16px;">
+      <div class="success-pop" style="width:72px;height:72px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:2.2rem;">&#10003;</div>
+      <h3 style="font-size:1.1rem;font-weight:700;color:#15803d;margin:0 0 6px;">Mandate Registered!</h3>
+      <p style="font-size:0.82rem;color:#6b7280;margin:0 0 18px;" id="successMethod"></p>
+      <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:left;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.8rem;border-bottom:1px solid #f3f4f6;">
+          <span style="color:#6b7280;">Mandate Reference</span>
+          <span style="font-weight:600;color:#111827;" id="mandateRef"></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.8rem;border-bottom:1px solid #f3f4f6;">
+          <span style="color:#6b7280;">Monthly EMI</span>
+          <span style="font-weight:600;" id="succ-emi"></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.8rem;">
+          <span style="color:#6b7280;">Debit Date</span>
+          <span style="font-weight:600;">5th of every month</span>
+        </div>
+      </div>
+      <button class="btn-p" style="width:100%;padding:14px;font-size:1rem;" onclick="window.location.href='stage5.html'">
+        Proceed to Video KYC &rarr;
+      </button>
+    </div>
+  </main>
+
+  <footer style="text-align:center;font-size:0.7rem;color:#9ca3af;padding:14px 16px;">
+    © 2024 SevenIsles Bank Ltd. &nbsp;|&nbsp; RBI Regulated &nbsp;|&nbsp; DICGC Insured
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const s1 = SIB.load('stage1');
+    const s2 = SIB.load('stage2');
+    const s3 = SIB.load('stage3');
+    if (!s1 || !s2 || !s3) { window.location.href = 'stage1.html'; }
+
+    document.getElementById('progress-steps').innerHTML = buildProgress(4);
+
+    // ── Pre-fill from Stage 3 ──
+    if (s2) {
+      document.getElementById('nach-emi').textContent = SIB.formatINR(s2.emi);
+      const next5 = new Date(); next5.setDate(5); next5.setMonth(next5.getMonth() + 1);
+      document.getElementById('nach-firstemi').textContent = next5.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    }
+    if (s3) {
+      document.getElementById('nach-acc').textContent    = '•••• ' + s3.accLast4;
+      document.getElementById('upiAccInfo').textContent  = (s3.bankName || 'Bank') + ' – •••• ' + s3.accLast4;
+      document.getElementById('nbAccDisplay').value      = (s3.bankName || 'Bank') + ' – Account ending ' + s3.accLast4;
+      // Pre-fill net banking bank dropdown
+      const bankName = s3.bankName || '';
+      const sel = document.getElementById('nbBank');
+      for (let opt of sel.options) {
+        if (opt.text.toLowerCase().includes(bankName.toLowerCase().split(' ')[0])) {
+          sel.value = opt.value || opt.text;
+          break;
+        }
+      }
+      sel.className = 'inp prefilled';
+    }
+
+    // ── Tab switch ──
+    function switchTab(tab) {
+      document.getElementById('tab-nb').classList.toggle('active', tab === 'nb');
+      document.getElementById('tab-upi').classList.toggle('active', tab === 'upi');
+      document.getElementById('panel-nb').style.display  = tab === 'nb'  ? 'block' : 'none';
+      document.getElementById('panel-upi').style.display = tab === 'upi' ? 'block' : 'none';
+    }
+
+    // ── Captcha ──
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let captchaValue = 'KX7M3Q';
+    function refreshCaptcha() {
+      captchaValue = Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+      document.getElementById('captchaDisplay').textContent = captchaValue;
+    }
+
+    function togglePwd(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+    }
+
+    // ── Net Banking flow ──
+    function nbLogin() {
+      let err = 0;
+      function e(id, msg) { document.getElementById('err-' + id).textContent = msg; if (msg) err++; }
+      e('nbBank',    !document.getElementById('nbBank').value           ? 'Select your bank.' : '');
+      e('nbUserId',  !document.getElementById('nbUserId').value.trim()  ? 'User ID is required.' : '');
+      e('nbPassword',!document.getElementById('nbPassword').value       ? 'Password is required.' : '');
+      const cap = document.getElementById('captchaInput').value.toUpperCase().trim();
+      e('captcha', cap !== captchaValue ? 'Captcha does not match. Please try again.' : '');
+      if (err) return;
+
+      document.getElementById('nb-step1').style.display = 'none';
+      document.getElementById('nb-step2').style.display = 'block';
+
+      const msgs = [
+        'Connecting to your bank...',
+        'Authenticating credentials...',
+        'Fetching mandate details...',
+        'Sending OTP to registered mobile...',
+      ];
+      let i = 0;
+      const iv = setInterval(() => {
+        document.getElementById('nb-statusMsg').textContent = msgs[++i] || msgs[msgs.length-1];
+        if (i >= msgs.length - 1) {
+          clearInterval(iv);
+          setTimeout(() => {
+            document.getElementById('nb-step2').style.display = 'none';
+            document.getElementById('nb-step3').style.display = 'block';
+          }, 800);
+        }
+      }, 1000);
+    }
+
+    function nbVerifyOtp() {
+      const otp = document.getElementById('nbOtp').value.trim();
+      if (otp !== '123456') {
+        document.getElementById('err-nbOtp').textContent = 'Incorrect OTP. Use 123456 for demo.';
+        return;
+      }
+      showSuccess('Net Banking mandate registered via ' + (document.getElementById('nbBank').value || 'your bank') + '.');
+    }
+
+    // ── UPI flow ──
+    let upiVerified = false;
+
+    function onUPIInput(el) {
+      upiVerified = false;
+      document.getElementById('upiVerifyResult').style.display = 'none';
+      document.getElementById('err-upiId').textContent = '';
+      document.getElementById('upiVerifyBtn').disabled = !SIB.validateUPI(el.value.trim());
+      document.getElementById('upiSendBtn').disabled   = true;
+    }
+
+    function verifyUPI() {
+      const upiId = document.getElementById('upiId').value.trim();
+      document.getElementById('err-upiId').textContent = '';
+      const btn = document.getElementById('upiVerifyBtn');
+      const resultDiv = document.getElementById('upiVerifyResult');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;margin-right:4px;"></span>Verifying...';
+      resultDiv.style.display = 'none';
+
+      setTimeout(() => {
+        btn.innerHTML = 'Verify';
+        btn.disabled = false;
+
+        if (SIB.verifyUPI(upiId)) {
+          upiVerified = true;
+          const handle = upiId.split('@')[1].toLowerCase();
+          const bankMap = {
+            'okaxis':'Axis Bank','oksbi':'SBI','okicici':'ICICI Bank','okhdfc':'HDFC Bank',
+            'ybl':'PhonePe (Yes Bank)','ibl':'PhonePe','apl':'Amazon Pay','upi':'BHIM',
+            'paytm':'Paytm','sbi':'SBI','hdfc':'HDFC Bank','icici':'ICICI Bank','axisbank':'Axis Bank',
+            'kotak':'Kotak Mahindra Bank',
+          };
+          const bankLabel = bankMap[handle] || handle;
+          resultDiv.style.display = 'block';
+          resultDiv.innerHTML = `
+            <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:10px 12px;">
+              <div style="font-size:0.82rem;font-weight:700;color:#15803d;">&#10004; UPI ID Verified</div>
+              <div style="font-size:0.75rem;color:#374151;margin-top:3px;">
+                ${upiId} &nbsp;·&nbsp; ${bankLabel} &nbsp;·&nbsp;
+                ${s1?.fullName?.toUpperCase() || 'ARJUN MAHESH PILLAI'}
+              </div>
+            </div>`;
+          document.getElementById('upiSendBtn').disabled = false;
+        } else {
+          upiVerified = false;
+          document.getElementById('upiSendBtn').disabled = true;
+          resultDiv.style.display = 'block';
+          resultDiv.innerHTML = `
+            <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;padding:10px 12px;">
+              <div style="font-size:0.82rem;font-weight:700;color:#dc2626;">&#10007; UPI ID Could Not Be Verified</div>
+              <div style="font-size:0.75rem;color:#7f1d1d;margin-top:3px;">
+                This UPI handle (<strong>@${upiId.split('@')[1] || '?'}</strong>) is not recognised.
+                Please enter a correct UPI ID with a valid bank handle (e.g. @okaxis, @oksbi, @ybl).
+              </div>
+            </div>`;
+          document.getElementById('err-upiId').textContent = 'Please enter a valid and verified UPI ID before proceeding.';
+        }
+      }, 2200);
+    }
+
+    function upiSendRequest() {
+      if (!upiVerified) {
+        document.getElementById('err-upiId').textContent = 'Please verify your UPI ID first.';
+        return;
+      }
+      const upiId = document.getElementById('upiId').value.trim();
+      document.getElementById('upiIdDisplay').textContent = upiId;
+      document.getElementById('upi-step1').style.display = 'none';
+      document.getElementById('upi-step2').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('upi-step2').style.display = 'none';
+        document.getElementById('upi-step3').style.display = 'block';
+        setTimeout(() => {
+          showSuccess('UPI mandate approved on ' + upiId + '. Auto-debit is now active.');
+        }, 4000);
+      }, 2000);
+    }
+
+    // ── Show success ──
+    function showSuccess(method) {
+      document.getElementById('nachFormArea').style.display = 'none';
+      document.getElementById('successArea').style.display  = 'block';
+      document.getElementById('successMethod').textContent  = method;
+      document.getElementById('mandateRef').textContent = 'NACH' + Date.now().toString().slice(-10);
+      document.getElementById('succ-emi').textContent   = s2 ? SIB.formatINR(s2.emi) : '—';
+      SIB.save('stage4', { nachCompleted: true, method });
+      document.getElementById('successArea').scrollIntoView({ behavior:'smooth' });
+    }
+  </script>
+</body>
+</html>

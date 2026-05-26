@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Aggregator – SevenIsles Bank</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .inp { display:block;width:100%;border:1.5px solid #d1d5db;border-radius:8px;padding:10px 14px;font-size:0.875rem;color:#111827;background:white;transition:border-color 0.15s;box-sizing:border-box; }
+    .inp:focus { outline:none;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,0.18); }
+    .btn-aa { background:#7c3aed;color:white;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:background 0.15s;padding:12px 20px; }
+    .btn-aa:hover { background:#6d28d9; }
+    .btn-aa:disabled { background:#c4b5fd;cursor:not-allowed; }
+    select.inp { cursor:pointer; }
+    .step-indicator { display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:28px; }
+    .step-dot { width:8px;height:8px;border-radius:50%;background:#e9d5ff;transition:background 0.3s; }
+    .step-dot.active { background:#7c3aed;width:24px;border-radius:4px; }
+    .step-dot.done { background:#7c3aed; }
+    @keyframes spin { to{transform:rotate(360deg);} }
+    .spinner { width:40px;height:40px;border:4px solid #ede9fe;border-top-color:#7c3aed;border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto; }
+    @keyframes barGrow { from{width:0} to{width:100%} }
+    .progress-bar { height:6px;background:#7c3aed;border-radius:3px; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation:fadeUp 0.4s ease-out both; }
+  </style>
+</head>
+<body style="background:#faf5ff;min-height:100vh;display:flex;flex-direction:column;">
+
+  <!-- HEADER -->
+  <header style="background:#7c3aed;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#7c3aed;font-size:20px;font-weight:900;font-family:Georgia,serif;">7</div>
+      <div>
+        <div style="font-weight:700;font-size:1rem;">SevenIsles Bank</div>
+        <div style="color:#ddd6fe;font-size:0.72rem;">Account Aggregator Journey</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="color:#ddd6fe;font-size:0.7rem;">Secured by</div>
+      <div style="font-size:0.8rem;font-weight:500;">RBI AA Framework &#128275;</div>
+    </div>
+  </header>
+
+  <!-- STEP INDICATOR -->
+  <div style="background:white;border-bottom:1px solid #e5e7eb;padding:14px 20px;">
+    <div class="step-indicator" id="stepIndicator">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+      <div class="step-dot" id="dot4"></div>
+    </div>
+    <p id="stepLabel" style="text-align:center;font-size:0.78rem;color:#7c3aed;font-weight:600;margin:0;">Step 1 of 4 – What is Account Aggregator?</p>
+  </div>
+
+  <main style="flex:1;max-width:560px;width:100%;margin:0 auto;padding:24px 16px;">
+
+    <!-- ══ STEP 1: WHAT IS AA ══ -->
+    <div id="step1" class="fade-up">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:3rem;margin-bottom:10px;">&#127960;</div>
+        <h2 style="font-size:1.2rem;font-weight:800;color:#4c1d95;margin:0 0 8px;">Account Aggregator (AA)</h2>
+        <p style="font-size:0.85rem;color:#6b7280;line-height:1.6;margin:0;">An RBI-licensed framework that securely shares your financial data with lenders — <strong>with your explicit consent</strong> — to unlock better loan products.</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+        <div style="background:white;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+          <span style="font-size:1.4rem;flex-shrink:0;">&#128200;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#111827;margin-bottom:3px;">Enhanced Loan Eligibility</div>
+            <div style="font-size:0.78rem;color:#6b7280;">Bank statement analysis reveals your actual income & expenses, enabling a higher loan amount.</div>
+          </div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+          <span style="font-size:1.4rem;flex-shrink:0;">&#128275;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#111827;margin-bottom:3px;">Bank-Grade Security</div>
+            <div style="font-size:0.78rem;color:#6b7280;">Data is shared via encrypted APIs. SevenIsles Bank never stores your banking credentials.</div>
+          </div>
+        </div>
+        <div style="background:white;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+          <span style="font-size:1.4rem;flex-shrink:0;">&#9989;</span>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:#111827;margin-bottom:3px;">Fully Reversible Consent</div>
+            <div style="font-size:0.78rem;color:#6b7280;">You can revoke data-sharing consent at any time through your bank's app or the AA portal.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#ede9fe;border-radius:10px;padding:12px;margin-bottom:20px;font-size:0.78rem;color:#4c1d95;line-height:1.5;">
+        &#128221; By proceeding, you consent to share 6 months of bank statements with SevenIsles Bank via the Account Aggregator framework for income assessment purposes only.
+      </div>
+
+      <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-bottom:20px;">
+        <input type="checkbox" id="consentChk" onchange="document.getElementById('step1Btn').disabled=!this.checked" style="width:18px;height:18px;margin-top:2px;accent-color:#7c3aed;flex-shrink:0;" />
+        <span style="font-size:0.8rem;color:#374151;line-height:1.5;">I consent to sharing my bank account statement data with SevenIsles Bank via the RBI Account Aggregator framework for the purpose of this loan application.</span>
+      </label>
+
+      <button class="btn-aa" id="step1Btn" disabled onclick="goStep(2)" style="width:100%;padding:14px;font-size:0.95rem;">
+        I Agree – Select My Bank &rarr;
+      </button>
+      <button onclick="window.location.href='stage2.html'" style="width:100%;padding:12px;margin-top:8px;background:transparent;border:1.5px solid #a78bfa;color:#7c3aed;font-weight:600;border-radius:8px;cursor:pointer;font-size:0.85rem;">
+        &#8592; Go Back to Loan Offer
+      </button>
+    </div>
+
+    <!-- ══ STEP 2: BANK SELECTION ══ -->
+    <div id="step2" style="display:none;" class="fade-up">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:2.5rem;margin-bottom:8px;">&#127968;</div>
+        <h2 style="font-size:1.1rem;font-weight:800;color:#4c1d95;margin:0 0 6px;">Select Your Bank</h2>
+        <p style="font-size:0.8rem;color:#6b7280;">Choose the bank whose statements you want to share for income assessment.</p>
+      </div>
+
+      <div style="background:white;border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.06);margin-bottom:20px;">
+        <label style="font-size:0.82rem;font-weight:600;color:#374151;display:block;margin-bottom:8px;">Primary Salary Account Bank</label>
+        <select id="aaBank" class="inp" style="margin-bottom:14px;" onchange="updateStep2Btn()">
+          <option value="">— Select your bank —</option>
+          <option>HDFC Bank</option><option>ICICI Bank</option><option>State Bank of India</option>
+          <option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Punjab National Bank</option>
+          <option>Bank of Baroda</option><option>Canara Bank</option><option>IndusInd Bank</option>
+          <option>Union Bank of India</option><option>Yes Bank</option><option>IDFC First Bank</option>
+          <option>Federal Bank</option><option>RBL Bank</option>
+        </select>
+
+        <label style="font-size:0.82rem;font-weight:600;color:#374151;display:block;margin-bottom:8px;">Account Number (last 4 digits)</label>
+        <input type="tel" id="aaBankAccLast4" class="inp" maxlength="4" placeholder="e.g. 4567" oninput="this.value=this.value.replace(/\D/g,'');updateStep2Btn()" />
+        <span style="font-size:0.72rem;color:#6b7280;margin-top:4px;display:block;">We only need the last 4 digits to identify your account.</span>
+      </div>
+
+      <button class="btn-aa" id="step2Btn" disabled onclick="goStep(3)" style="width:100%;padding:14px;font-size:0.95rem;">
+        Grant Consent & Fetch Statements &rarr;
+      </button>
+    </div>
+
+    <!-- ══ STEP 3: ANALYSIS (simulated) ══ -->
+    <div id="step3" style="display:none;">
+      <div style="text-align:center;padding:20px 0;">
+        <div class="spinner" id="aaSpinner"></div>
+        <h3 id="aaProgressMsg" style="font-size:0.95rem;font-weight:700;color:#4c1d95;margin:20px 0 6px;">Connecting to your bank...</h3>
+        <p id="aaProgressSub" style="font-size:0.78rem;color:#6b7280;margin:0;">Please wait. Do not close this page.</p>
+
+        <!-- Progress bar -->
+        <div style="background:#ede9fe;border-radius:4px;height:6px;margin:20px 0;overflow:hidden;">
+          <div class="progress-bar" id="aaProgressBar" style="width:0%;transition:width 0.5s ease;"></div>
+        </div>
+
+        <div id="aaStepsList" style="text-align:left;background:white;border-radius:12px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
+          <div class="aa-step" id="as1" style="display:flex;gap:10px;align-items:center;font-size:0.8rem;color:#9ca3af;padding:5px 0;">
+            <span id="ic1">&#9900;</span> <span>Authenticating with <span id="bankNameInStep">your bank</span></span>
+          </div>
+          <div class="aa-step" id="as2" style="display:flex;gap:10px;align-items:center;font-size:0.8rem;color:#9ca3af;padding:5px 0;">
+            <span id="ic2">&#9900;</span> <span>Fetching last 6 months of transactions</span>
+          </div>
+          <div class="aa-step" id="as3" style="display:flex;gap:10px;align-items:center;font-size:0.8rem;color:#9ca3af;padding:5px 0;">
+            <span id="ic3">&#9900;</span> <span>Analysing income patterns & credit behaviour</span>
+          </div>
+          <div class="aa-step" id="as4" style="display:flex;gap:10px;align-items:center;font-size:0.8rem;color:#9ca3af;padding:5px 0;">
+            <span id="ic4">&#9900;</span> <span>Calculating revised loan eligibility</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 4: RESULTS ══ -->
+    <div id="step4" style="display:none;" class="fade-up">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="width:64px;height:64px;background:#ede9fe;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:2rem;">&#127775;</div>
+        <h2 style="font-size:1.2rem;font-weight:800;color:#4c1d95;margin:0 0 6px;">Income Assessment Complete!</h2>
+        <p style="font-size:0.82rem;color:#6b7280;">Based on your bank statements, your loan eligibility has been revised.</p>
+      </div>
+
+      <div style="background:white;border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.06);margin-bottom:16px;">
+        <div style="font-size:0.7rem;font-weight:700;color:#7c3aed;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1.5px solid #ede9fe;">Income Summary</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div style="background:#faf5ff;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:0.72rem;color:#6b7280;margin-bottom:4px;">Avg. Monthly Credits</div>
+            <div style="font-size:1.1rem;font-weight:800;color:#7c3aed;">₹1,18,450</div>
+          </div>
+          <div style="background:#faf5ff;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:0.72rem;color:#6b7280;margin-bottom:4px;">Avg. Monthly Debits</div>
+            <div style="font-size:1.1rem;font-weight:800;color:#7c3aed;">₹52,300</div>
+          </div>
+          <div style="background:#faf5ff;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:0.72rem;color:#6b7280;margin-bottom:4px;">Regular Salary Credits</div>
+            <div style="font-size:1rem;font-weight:700;color:#16a34a;">&#10004; Detected</div>
+          </div>
+          <div style="background:#faf5ff;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:0.72rem;color:#6b7280;margin-bottom:4px;">EMI / Loan Payments</div>
+            <div style="font-size:1rem;font-weight:700;color:#374151;">₹12,000/mo</div>
+          </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#7c3aed,#5b21b6);color:white;border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-size:0.72rem;opacity:0.85;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Revised Loan Eligibility</div>
+          <div style="font-size:2rem;font-weight:900;">₹10,00,000</div>
+          <div style="font-size:0.78rem;opacity:0.85;margin-top:4px;">Enhanced from original ₹5,00,000</div>
+        </div>
+      </div>
+
+      <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px;margin-bottom:20px;font-size:0.78rem;color:#15803d;">
+        &#9432; Your bank statement data has been analysed and will not be stored beyond this session. The revised offer is valid for 24 hours.
+      </div>
+
+      <button class="btn-aa" onclick="goToRevisedOffer()" style="width:100%;padding:14px;font-size:1rem;">
+        &#127881; &nbsp;View My Revised Loan Offer &rarr;
+      </button>
+    </div>
+
+  </main>
+
+  <footer style="text-align:center;font-size:0.7rem;color:#9ca3af;padding:14px 16px;">
+    © 2024 SevenIsles Bank Ltd. &nbsp;|&nbsp; RBI Account Aggregator Participant &nbsp;|&nbsp; DICGC Insured
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const s1 = SIB.load('stage1');
+    if (!s1) { window.location.href = 'stage1.html'; }
+
+    let currentStep = 1;
+
+    function setDots(step) {
+      for (let i = 1; i <= 4; i++) {
+        const dot = document.getElementById('dot' + i);
+        dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+      }
+      const labels = [
+        '', 'Step 1 of 4 – What is Account Aggregator?',
+        'Step 2 of 4 – Select Your Bank',
+        'Step 3 of 4 – Analysing Statements...',
+        'Step 4 of 4 – Results',
+      ];
+      document.getElementById('stepLabel').textContent = labels[step] || '';
+    }
+
+    function goStep(n) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('step' + i);
+        if (el) el.style.display = i === n ? 'block' : 'none';
+      }
+      currentStep = n;
+      setDots(n);
+      if (n === 3) runAnalysis();
+    }
+
+    function updateStep2Btn() {
+      const bank = document.getElementById('aaBank').value;
+      const acc  = document.getElementById('aaBankAccLast4').value;
+      document.getElementById('step2Btn').disabled = !bank || acc.length !== 4;
+    }
+
+    // ── Simulate analysis steps ──
+    function runAnalysis() {
+      const bankName = document.getElementById('aaBank').value || 'your bank';
+      document.getElementById('bankNameInStep').textContent = bankName;
+
+      const steps = [
+        { msg: 'Connecting to ' + bankName + '...', sub: 'Establishing secure AA channel...', pct: 20, ic: 'ic1', color: '#7c3aed' },
+        { msg: 'Fetching transactions...', sub: 'Downloading last 6 months of statement data...', pct: 50, ic: 'ic2', color: '#7c3aed' },
+        { msg: 'Analysing income patterns...', sub: 'Running AI-powered cash flow analysis...', pct: 75, ic: 'ic3', color: '#7c3aed' },
+        { msg: 'Calculating eligibility...', sub: 'Comparing against lending policy criteria...', pct: 95, ic: 'ic4', color: '#7c3aed' },
+      ];
+
+      let i = 0;
+      function nextStep() {
+        if (i >= steps.length) {
+          setTimeout(() => goStep(4), 600);
+          return;
+        }
+        const s = steps[i];
+        document.getElementById('aaProgressMsg').textContent = s.msg;
+        document.getElementById('aaProgressSub').textContent = s.sub;
+        document.getElementById('aaProgressBar').style.width = s.pct + '%';
+        // Mark icon done
+        const icon = document.getElementById(s.ic);
+        icon.textContent = '✓';
+        icon.style.color = s.color;
+        icon.parentElement.style.color = '#374151';
+        icon.parentElement.style.fontWeight = '600';
+        i++;
+        setTimeout(nextStep, 1600);
+      }
+      setTimeout(nextStep, 400);
+    }
+
+    function goToRevisedOffer() {
+      sessionStorage.setItem('sib_fromAA', 'true');
+      window.location.href = 'stage2.html';
+    }
+
+    setDots(1);
+  </script>
+</body>
+</html>

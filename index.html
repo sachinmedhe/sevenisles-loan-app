@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SevenIsles Bank – Personal Loan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .feature-card { transition: transform 0.2s, box-shadow 0.2s; }
+    .feature-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .cta-btn { transition: transform 0.15s, box-shadow 0.15s; }
+    .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(30,58,138,0.4); }
+    .cta-btn:active { transform: translateY(0); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-[#1e3a8a] text-white px-6 py-4 flex items-center justify-between shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-[#1e3a8a] font-black text-xl" style="font-family:Georgia,serif;">7</div>
+      <div>
+        <div class="font-bold text-lg tracking-wide">SevenIsles Bank</div>
+        <div class="text-blue-300 text-xs">Trusted Since 1947</div>
+      </div>
+    </div>
+    <div class="text-right hidden sm:block">
+      <div class="text-blue-300 text-xs">Customer Care</div>
+      <div class="font-medium text-sm">1800-209-7777</div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main class="flex-1">
+    <div class="bg-gradient-to-br from-[#1e3a8a] to-[#1e40af] text-white py-16 px-4 text-center">
+      <p class="text-blue-300 text-sm font-medium mb-2 uppercase tracking-widest">100% Digital · No Branch Visit</p>
+      <h1 class="text-3xl md:text-5xl font-black mb-4 leading-tight">
+        Personal Loan<br>up to <span class="text-yellow-300">₹10 Lakhs</span>
+      </h1>
+      <p class="text-blue-200 text-lg mb-8 max-w-md mx-auto">
+        Quick approval in minutes. Minimal paperwork. Competitive rates starting at 10.5% p.a.
+      </p>
+      <a href="stage1.html"
+         class="cta-btn inline-block bg-yellow-400 hover:bg-yellow-300 text-[#1e3a8a] font-black px-10 py-4 rounded-2xl text-lg shadow-xl">
+        Apply Now – It's Free
+      </a>
+      <p class="mt-4 text-blue-300 text-xs">Takes ~15 minutes · Instant in-principle decision · No hidden charges</p>
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="bg-white border-b border-gray-200">
+      <div class="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-200">
+        <div class="text-center py-5 px-4">
+          <div class="text-2xl font-black text-[#1e3a8a]">₹50K – ₹10L</div>
+          <div class="text-gray-500 text-xs mt-1">Loan Amount</div>
+        </div>
+        <div class="text-center py-5 px-4">
+          <div class="text-2xl font-black text-[#1e3a8a]">10.5%</div>
+          <div class="text-gray-500 text-xs mt-1">Starting Rate p.a.</div>
+        </div>
+        <div class="text-center py-5 px-4">
+          <div class="text-2xl font-black text-[#1e3a8a]">12–60</div>
+          <div class="text-gray-500 text-xs mt-1">Months Tenure</div>
+        </div>
+        <div class="text-center py-5 px-4">
+          <div class="text-2xl font-black text-[#1e3a8a]">&lt; 4 hrs</div>
+          <div class="text-gray-500 text-xs mt-1">Disbursal Time</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="max-w-4xl mx-auto px-4 py-12">
+      <h2 class="text-center text-2xl font-bold text-gray-900 mb-8">Why SevenIsles Bank?</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="feature-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-[#1e3a8a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <h3 class="font-bold text-gray-900 mb-2">Instant Approval</h3>
+          <p class="text-gray-500 text-sm">AI-powered credit assessment gives you an in-principle decision within minutes of applying.</p>
+        </div>
+        <div class="feature-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-[#1e3a8a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414A1 1 0 0119 9.414V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <h3 class="font-bold text-gray-900 mb-2">Minimal Documents</h3>
+          <p class="text-gray-500 text-sm">PAN, Aadhaar, and one latest salary slip. No physical copies, no branch visits required.</p>
+        </div>
+        <div class="feature-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
+          <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-[#1e3a8a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <h3 class="font-bold text-gray-900 mb-2">Safe & Secure</h3>
+          <p class="text-gray-500 text-sm">Bank-grade 256-bit encryption. Video KYC ensures your identity is protected at every step.</p>
+        </div>
+      </div>
+
+      <!-- HOW IT WORKS -->
+      <div class="mt-14">
+        <h2 class="text-center text-2xl font-bold text-gray-900 mb-8">How It Works</h2>
+        <div class="relative">
+          <div class="absolute left-8 top-6 bottom-6 w-0.5 bg-blue-100 hidden md:block" style="left:calc(50% - 1px);"></div>
+          <div class="space-y-6">
+            <div class="flex items-center gap-4 md:gap-8 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <div class="w-10 h-10 rounded-full bg-[#1e3a8a] text-white flex items-center justify-center font-bold flex-shrink-0">1</div>
+              <div>
+                <div class="font-semibold text-gray-900">Share Personal Details</div>
+                <div class="text-gray-500 text-sm">Name, DOB, mobile, PAN, and address. Verify your mobile with OTP.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 md:gap-8 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <div class="w-10 h-10 rounded-full bg-[#1e3a8a] text-white flex items-center justify-center font-bold flex-shrink-0">2</div>
+              <div>
+                <div class="font-semibold text-gray-900">Review Your Loan Offer</div>
+                <div class="text-gray-500 text-sm">Customise the amount and tenure. See your EMI before you commit.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 md:gap-8 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <div class="w-10 h-10 rounded-full bg-[#1e3a8a] text-white flex items-center justify-center font-bold flex-shrink-0">3</div>
+              <div>
+                <div class="font-semibold text-gray-900">Complete KYC & Upload Documents</div>
+                <div class="text-gray-500 text-sm">Aadhaar, employment details, and bank account for disbursal.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 md:gap-8 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <div class="w-10 h-10 rounded-full bg-[#1e3a8a] text-white flex items-center justify-center font-bold flex-shrink-0">4</div>
+              <div>
+                <div class="font-semibold text-gray-900">Set Up NACH Auto-debit</div>
+                <div class="text-gray-500 text-sm">Register your EMI mandate via Net Banking or UPI — takes under a minute.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 md:gap-8 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+              <div class="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center font-bold flex-shrink-0">5</div>
+              <div>
+                <div class="font-semibold text-gray-900">Video KYC & Disbursal</div>
+                <div class="text-gray-500 text-sm">Quick 2-minute video call with our agent. Money in your account within 4 hours!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL CTA -->
+      <div class="mt-12 text-center">
+        <a href="stage1.html" class="cta-btn inline-block bg-[#1e3a8a] hover:bg-[#172554] text-white font-bold px-10 py-4 rounded-2xl text-base shadow-lg">
+          Start Your Application →
+        </a>
+        <p class="mt-3 text-xs text-gray-400">
+          By proceeding you agree to our
+          <a href="#" class="text-blue-600 hover:underline">Terms & Conditions</a> and
+          <a href="#" class="text-blue-600 hover:underline">Privacy Policy</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-800 text-gray-400 text-center text-xs py-5 px-4 mt-8">
+    © 2024 SevenIsles Bank Ltd. · CIN: U65191MH1947PLC000001 · Licensed by Reserve Bank of India · Deposits insured by DICGC up to ₹5 Lakhs<br class="hidden sm:block">
+    <span class="block mt-1">This is a demo application for illustrative purposes only.</span>
+  </footer>
+</body>
+</html>
